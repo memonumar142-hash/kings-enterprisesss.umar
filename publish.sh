@@ -39,10 +39,19 @@ STATUS="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOK
     -H "Accept: application/vnd.github+json" "${API}/repos/${OWNER}/${REPO}")"
 
 if [ "$STATUS" = "404" ]; then
-    curl -fsS -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
-        "${API}/user/repos" \
-        -d "{\"name\":\"${REPO}\",\"private\":true,\"description\":\"Kings Enterprises website\"}" > /dev/null
-    echo "Created https://github.com/${OWNER}/${REPO} (private)"
+    CREATE_CODE="$(curl -s -o /tmp/gh-create.json -w '%{http_code}' -X POST \
+        -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+        -H "X-GitHub-Api-Version: 2022-11-28" "${API}/user/repos" \
+        -d "{\"name\":\"${REPO}\",\"private\":true,\"description\":\"Kings Enterprises website\"}")"
+
+    if [ "$CREATE_CODE" = "201" ]; then
+        echo "Created https://github.com/${OWNER}/${REPO} (private)"
+    else
+        echo "GitHub would not create the repository (HTTP ${CREATE_CODE})." >&2
+        echo "The token can push files but cannot create a repository." >&2
+        echo "Create an empty private repository named ${REPO} on github.com, then run this script again." >&2
+        exit 1
+    fi
 elif [ "$STATUS" != "200" ]; then
     echo "GitHub answered ${STATUS}. Check the token permissions." >&2
     exit 1

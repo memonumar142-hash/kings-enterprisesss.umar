@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class CompanyProduct extends Model
+{
+    protected $fillable = [
+        'company', 'name', 'category', 'collection', 'short_description',
+        'description', 'specifications', 'sizes', 'colours', 'fabric',
+        'image_path', 'sort_order', 'is_active', 'is_featured',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'sizes' => 'array',
+            'colours' => 'array',
+            'specifications' => 'array',
+            'is_active' => 'boolean',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(CompanyProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeRegular(Builder $query): Builder
+    {
+        return $query->where('collection', 'regular');
+    }
+
+    public function scopeWinter(Builder $query): Builder
+    {
+        return $query->where('collection', 'winter');
+    }
+
+    public function collectionLabel(): string
+    {
+        $collections = config('fuel_companies.product_collections', []);
+
+        return $collections[$this->collection] ?? 'Regular Products';
+    }
+
+    public function scopeFeatured(Builder $query): Builder
+    {
+        return $query->where('is_featured', true);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeForCompany(Builder $query, string $company): Builder
+    {
+        return $query->where('company', $company);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    public function imageUrl(): string
+    {
+        return image_url($this->image_path, 'assets/images/atelier-workshop.jpg');
+    }
+
+    /**
+     * Every photo for the product: the cover first, then the gallery.
+     *
+     * @return array<int, string>
+     */
+    public function photoUrls(): array
+    {
+        $urls = $this->images->map(fn (CompanyProductImage $image) => $image->url())->all();
+
+        if ($this->image_path) {
+            array_unshift($urls, $this->imageUrl());
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    public function hasPhotos(): bool
+    {
+        return $this->image_path !== null || $this->images->isNotEmpty();
+    }
+
+    public function categoryLabel(): string
+    {
+        $categories = config('fuel_companies.product_categories');
+
+        return $categories[$this->category] ?? 'Uniform';
+    }
+
+    /**
+     * Every company record with the number of live items in its collection.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function companiesWithCounts(): array
+    {
+        $counts = static::query()
+            ->active()
+            ->selectRaw('company, count(*) as total')
+            ->groupBy('company')
+            ->pluck('total', 'company');
+
+        return collect(config('fuel_companies.companies'))
+            ->map(function (array $company, string $slug) use ($counts) {
+                $company['slug'] = $slug;
+                $company['label'] = $company['name'];
+                $company['product_count'] = (int) ($counts[$slug] ?? 0);
+                $company['url'] = route('fuel.show', $slug);
+
+                return $company;
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The company record this product belongs to.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function companyDetails(): ?array
+    {
+        return config('fuel_companies.companies.'.$this->company);
+    }
+}

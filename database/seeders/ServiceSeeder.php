@@ -1,0 +1,162 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Service;
+use Illuminate\Database\Seeder;
+
+class ServiceSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $services = [
+            [
+                'slug' => 'school-uniforms',
+                'name' => 'School Uniforms',
+                'category_label' => 'Education',
+                'icon' => 'school',
+                'tagline' => 'A complete school uniform programme, tailored to your institution.',
+                'summary' => 'Custom school shirts, trousers, skirts, blazers and ties, with complete uniform setups and bulk supply for schools and colleges.',
+                'body' => "School uniforms must look consistent across every class and stay comfortable through the school day. We tailor each item to your institution's colours, fabric preference and size requirements.\n\nFrom a single student to a full academic year order, our team records measurements and prepares the uniform set around your requirement. Tell us the classes, quantity and fabric you prefer and we will prepare a quotation.",
+                'features' => [
+                    'Custom school shirts',
+                    'School trousers',
+                    'School skirts',
+                    'School blazers',
+                    'School ties',
+                    'Complete school uniform setups',
+                    'Custom institutional uniform requirements',
+                    'Bulk uniform enquiries',
+                ],
+                'audience' => ['Schools', 'Colleges', 'Academies', 'Educational institutions'],
+                'image_path' => 'assets/images/school-uniform.jpg',
+                'cta_label' => 'Request School Uniform Quote',
+                'cta_type' => 'quote',
+                'enquiry_uniform' => 'school',
+                'appointment_service' => 'school-uniform-measurement',
+                'sort_order' => 1,
+            ],
+            [
+                'slug' => 'complete-school-uniform-setup',
+                'name' => 'Complete School Uniform Setup',
+                'category_label' => 'Education',
+                'icon' => 'setup',
+                'tagline' => 'One coordinated programme, from shirt to blazer.',
+                'summary' => 'A single uniform programme for your school: shirts, trousers, skirts, blazers, ties and repeat orders, planned around your academic year.',
+                'body' => "Instead of sourcing each item separately, a school can plan the complete uniform with one team. We coordinate the set, keep the colours and finishing consistent, and record the requirements for repeat orders.\n\nThis works well for new admissions, full-school orders and additions during the year. Share the class-wise quantity and your preferred fabric, and our team will prepare a quotation.",
+                'features' => [
+                    'Coordinated uniform set design',
+                    'Size requirements mapped across classes',
+                    'Fabric and colour selection',
+                    'Complete sets for new admissions',
+                    'Repeat orders for growing students',
+                    'One point of contact for the institution',
+                ],
+                'audience' => ['Schools', 'Educational trusts', 'Academies'],
+                'image_path' => 'assets/images/school-setup.jpg',
+                'cta_label' => 'Request School Uniform Quote',
+                'cta_type' => 'quote',
+                'enquiry_uniform' => 'school',
+                'appointment_service' => 'school-uniform-measurement',
+                'sort_order' => 2,
+            ],
+            [
+                'slug' => 'corporate-uniforms',
+                'name' => 'Corporate Staff Uniforms',
+                'category_label' => 'Corporate',
+                'icon' => 'corporate',
+                'tagline' => 'A consistent, professional look for every team.',
+                'summary' => 'Office shirts, formal trousers and complete corporate staff uniforms tailored to your company and your staff requirements.',
+                'body' => "A staff uniform shows a professional front to every client and visitor. We tailor office shirts and formal trousers for teams, and work on staff-specific requirements such as department colours, size ranges and finishing details.\n\nShare your quantity, fabric preference and design references, and our team will prepare a quotation for the uniforms you need.",
+                'features' => [
+                    'Office shirts',
+                    'Formal trousers',
+                    'Corporate uniforms',
+                    'Staff-specific uniform requirements',
+                    'Customised institutional orders',
+                ],
+                'audience' => ['Corporate offices', 'Banks', 'Showrooms', 'Service teams'],
+                'image_path' => 'assets/images/corporate-uniform.jpg',
+                'cta_label' => 'Request Corporate Quote',
+                'cta_type' => 'quote',
+                'enquiry_uniform' => 'corporate',
+                'appointment_service' => 'corporate-uniform-consultation',
+                'sort_order' => 3,
+            ],
+            [
+                'slug' => 'hotel-uniforms',
+                'name' => 'Hotel Staff Uniforms',
+                'category_label' => 'Hospitality',
+                'icon' => 'hotel',
+                'tagline' => 'Hospitality uniforms that stay composed through a full shift.',
+                'summary' => 'Reception, management, chef and housekeeping uniforms for hotels, restaurants and hospitality teams.',
+                'body' => "Front-of-house and back-of-house teams need uniforms that look right and work comfortably. We tailor reception and management uniforms, chef whites, housekeeping uniforms and hospitality staff clothing to your property's style.\n\nTell us the roles, the number of staff in each role and your preferred fabric, and our team will prepare a quotation.",
+                'features' => [
+                    'Reception uniforms',
+                    'Hotel management uniforms',
+                    'Chef uniforms',
+                    'Housekeeping uniforms',
+                    'Hospitality staff clothing',
+                ],
+                'audience' => ['Hotels', 'Resorts', 'Restaurants', 'Banquet teams'],
+                'image_path' => 'assets/images/hotel-uniform.jpg',
+                'cta_label' => 'Request Hotel Uniform Quote',
+                'cta_type' => 'quote',
+                'enquiry_uniform' => 'hotel',
+                'appointment_service' => 'hotel-uniform-consultation',
+                'sort_order' => 4,
+            ],
+            [
+                'slug' => 'hospital-uniforms',
+                'name' => 'Hospital Staff Uniforms',
+                'category_label' => 'Healthcare',
+                'icon' => 'hospital',
+                'tagline' => 'Practical uniforms for healthcare teams.',
+                'summary' => 'Doctor, nurse and medical staff uniforms tailored for long shifts, hygiene and institutional requirements.',
+                'body' => "Healthcare uniforms must support long shifts and clean, professional presentation. We tailor doctor coats, nurse uniforms and medical staff clothing, and take on custom institutional requirements for hospitals and clinics.\n\nShare the roles, quantity and fabric you prefer, and our team will prepare a quotation.",
+                'features' => [
+                    'Doctor uniforms',
+                    'Nurse uniforms',
+                    'Medical staff clothing',
+                    'Hospital employee uniforms',
+                    'Custom institutional requirements',
+                ],
+                'audience' => ['Hospitals', 'Clinics', 'Diagnostic centres', 'Nursing homes'],
+                'image_path' => 'assets/images/hospital-uniform.jpg',
+                'cta_label' => 'Request Hospital Uniform Quote',
+                'cta_type' => 'quote',
+                'enquiry_uniform' => 'hospital',
+                'appointment_service' => 'hospital-uniform-consultation',
+                'sort_order' => 5,
+            ],
+            [
+                'slug' => 'custom-suits',
+                'name' => 'Custom Tailored Suits',
+                'category_label' => 'Bespoke',
+                'icon' => 'suit',
+                'tagline' => 'Made to your measurements, style and occasion.',
+                'summary' => 'Custom formal suits, business suits and wedding suits, with personal fitting, fabric selection and measurement appointments.',
+                'body' => "A suit that fits properly changes how it looks and how it feels. We take your measurements, discuss the style and fabric you want, and tailor the suit around your requirement.\n\nBook a measurement appointment to start. Bring any reference photographs, fabric preferences or occasion details, and our team will guide you through the options.",
+                'features' => [
+                    'Custom formal suits',
+                    'Business suits',
+                    'Wedding suits',
+                    'Personalised fitting',
+                    'Custom fabric and style preferences',
+                    'Measurement appointments',
+                ],
+                'audience' => ['Individual customers', 'Wedding parties', 'Business professionals'],
+                'image_path' => 'assets/images/bespoke-suit.jpg',
+                'cta_label' => 'Book Suit Measurement',
+                'cta_type' => 'appointment',
+                'enquiry_uniform' => 'suits',
+                'appointment_service' => 'custom-suit-measurement',
+                'sort_order' => 6,
+            ],
+        ];
+
+        foreach ($services as $service) {
+            Service::updateOrCreate(['slug' => $service['slug']], $service + ['is_active' => true]);
+        }
+    }
+}

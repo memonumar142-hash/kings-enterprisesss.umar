@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+#
+# Publish Kings Enterprises to GitHub.
+#
+#   bash publish.sh "Describe the change"
+#
+# It uses one repository for ever: kings-enterprises.
+# The token comes from the GITHUB_TOKEN secret. It is never saved in a file.
+#
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+TOKEN="${GITHUB_TOKEN:-}"
+REPO="${GITHUB_REPO:-kings-enterprises}"
+MESSAGE="${1:-Website update}"
+API="https://api.github.com"
+
+if [ -z "$TOKEN" ]; then
+    echo "No GitHub token found." >&2
+    echo "Save a token in Settings -> Project settings -> Secrets as GITHUB_TOKEN." >&2
+    exit 1
+fi
+
+OWNER="${GITHUB_OWNER:-}"
+if [ -z "$OWNER" ]; then
+    OWNER="$(curl -fsS -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+        "${API}/user" | sed -n 's/.*"login":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
+fi
+
+if [ -z "$OWNER" ]; then
+    echo "Could not read your GitHub account. Check that the token is valid." >&2
+    exit 1
+fi
+
+# Create the repository once. Later runs find it and only push.
+STATUS="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN}" \
+    -H "Accept: application/vnd.github+json" "${API}/repos/${OWNER}/${REPO}")"
+
+if [ "$STATUS" = "404" ]; then
+    curl -fsS -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+        "${API}/user/repos" \
+        -d "{\"name\":\"${REPO}\",\"private\":true,\"description\":\"Kings Enterprises website\"}" > /dev/null
+    echo "Created https://github.com/${OWNER}/${REPO} (private)"
+elif [ "$STATUS" != "200" ]; then
+    echo "GitHub answered ${STATUS}. Check the token permissions." >&2
+    exit 1
+fi
+
+# Save every local change as a commit.
+if [ -n "$(git status --porcelain)" ]; then
+    git add -A
+    git -c user.name="Kings Enterprises" -c user.email="kings-enterprises@users.noreply.github.com" \
+        commit -q -m "${MESSAGE}"
+    echo "Committed: ${MESSAGE}"
+fi
+
+# Push. The token is used for this one command only, never written to .git/config.
+git remote remove origin 2>/dev/null || true
+git remote add origin "https://github.com/${OWNER}/${REPO}.git"
+git push -q "https://x-access-token:${TOKEN}@github.com/${OWNER}/${REPO}.git" "HEAD:main"
+git branch -q --set-upstream-to=origin/main main 2>/dev/null || true
+
+echo "Pushed to https://github.com/${OWNER}/${REPO}"

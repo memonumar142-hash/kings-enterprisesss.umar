@@ -180,3 +180,23 @@ What the code does:
 Laravel needs PHP. Vercel does not run PHP on its own; a community runtime
 (`vercel-php`) is needed. Use Supabase for every file and every row, so nothing
 depends on the server disk. Do not use `public/assets/products` in production.
+
+## GitHub
+
+The website is one Git repository. To publish a change:
+
+```bash
+bash publish.sh "What changed"
+```
+
+The first run creates `kings-enterprises` on GitHub and uploads every file.
+Later runs push to the same repository; no second repository is made.
+
+The token comes from the `GITHUB_TOKEN` secret. It is used for one push and is
+never saved in the project.
+
+Not uploaded on purpose:
+
+- `.env` — it holds your admin password and the database path.
+- `database/database.sqlite` — it holds customer appointments and messages.
+- `vendor/` and `node_modules/` — they are rebuilt with Composer and npm.

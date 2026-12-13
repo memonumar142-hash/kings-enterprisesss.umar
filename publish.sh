@@ -11,7 +11,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-TOKEN="${GITHUB_TOKEN:-}"
+TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 REPO="${GITHUB_REPO:-kings-enterprises}"
 MESSAGE="${1:-Website update}"
 API="https://api.github.com"
@@ -19,6 +19,7 @@ API="https://api.github.com"
 if [ -z "$TOKEN" ]; then
     echo "No GitHub token found." >&2
     echo "Save a token in Settings -> Project settings -> Secrets as GITHUB_TOKEN." >&2
+    echo "The name must be exactly GITHUB_TOKEN, with no spaces." >&2
     exit 1
 fi
 

@@ -46,6 +46,8 @@ use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PublicDocumentController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ShopOrderController;
@@ -134,6 +136,32 @@ Route::get('/shop-orders/{shopOrder}/confirmation', [ShopOrderController::class,
     ->name('shop-orders.confirmation');
 Route::get('/shop-orders/{shopOrder}', [ShopOrderController::class, 'show'])
     ->name('shop-orders.show');
+
+/*
+|--------------------------------------------------------------------------
+| Online payments
+|--------------------------------------------------------------------------
+| PhonePe and Razorpay pages redirect back here. Payment status is always
+| fetched from the gateway on the server. Webhooks are signed.
+*/
+
+Route::get('/payment/{payment}', [PaymentController::class, 'pay'])
+    ->middleware('throttle:30,1')->name('payments.pay');
+Route::post('/payment/order/{shopOrder}/retry', [PaymentController::class, 'retry'])
+    ->middleware('throttle:10,1')->name('payments.retry');
+Route::get('/payment/{payment}/return/phonepe', [PaymentController::class, 'phonePeReturn'])
+    ->name('payments.phonepe.return');
+Route::post('/payment/{payment}/callback/razorpay', [PaymentController::class, 'razorpayCallback'])
+    ->name('payments.razorpay.callback');
+Route::get('/payment/{payment}/result', [PaymentController::class, 'result'])
+    ->name('payments.result');
+Route::get('/payment/{payment}/receipt', [PaymentController::class, 'receipt'])
+    ->name('payments.receipt');
+
+Route::post('/webhooks/phonepe', [PaymentWebhookController::class, 'phonePe'])
+    ->name('webhooks.phonepe');
+Route::post('/webhooks/razorpay', [PaymentWebhookController::class, 'razorpay'])
+    ->name('webhooks.razorpay');
 
 Route::get('/track-order', [TrackOrderController::class, 'index'])->name('track.index');
 Route::post('/track-order', [TrackOrderController::class, 'lookup'])

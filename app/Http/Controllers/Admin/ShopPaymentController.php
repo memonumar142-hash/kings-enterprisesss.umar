@@ -23,6 +23,7 @@ class ShopPaymentController extends Controller
                 $like = '%'.$term.'%';
                 $query->where(function ($query) use ($like) {
                     $query->where('transaction_id', 'like', $like)
+                        ->orWhere('provider_order_id', 'like', $like)
                         ->orWhereHas('order', fn ($order) => $order
                             ->where('reference', 'like', $like)
                             ->orWhere('customer_name', 'like', $like)

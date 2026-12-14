@@ -34,7 +34,7 @@ class ShopOrderController extends Controller
         $this->authorizeView($request, $shopOrder);
 
         return view('pages.orders.show', [
-            'order' => $shopOrder->load(['items', 'history']),
+            'order' => $shopOrder->load(['items', 'history', 'payments']),
         ]);
     }
 

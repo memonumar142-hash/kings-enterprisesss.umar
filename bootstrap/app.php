@@ -22,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
 
+        // Payment webhooks carry their own signed proof. They cannot send a
+        // CSRF token.
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/phonepe',
+            'webhooks/razorpay',
+        ]);
+
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('account*')
             ? route('account.login')
             : route('admin.login'));

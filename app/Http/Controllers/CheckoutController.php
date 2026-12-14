@@ -7,6 +7,7 @@ use App\Models\ShopOrderItem;
 use App\Models\ShopPayment;
 use App\Services\Cart;
 use App\Services\OrderNotifier;
+use App\Services\Payments\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(Request $request, Cart $cart): View|RedirectResponse
+    public function index(Request $request, Cart $cart, PaymentService $payments): View|RedirectResponse
     {
         $lines = $cart->lines();
 
@@ -33,11 +34,12 @@ class CheckoutController extends Controller
             'deliveryFee' => $deliveryFee,
             'total' => round($subtotal + $deliveryFee, 2),
             'user' => $request->user(),
-            'onlineMethods' => config('shop.online_methods', []),
+            'paymentMethods' => $payments->methods(),
+            'sandbox' => $payments->sandbox(),
         ]);
     }
 
-    public function store(Request $request, Cart $cart, OrderNotifier $notifier): RedirectResponse
+    public function store(Request $request, Cart $cart, OrderNotifier $notifier, PaymentService $payments): RedirectResponse
     {
         $lines = $cart->lines();
 
@@ -61,11 +63,11 @@ class CheckoutController extends Controller
             'state' => ['required', 'string', 'min:2', 'max:100'],
             'pincode' => ['required', 'regex:/^[1-9][0-9]{5}$/'],
             'instructions' => ['nullable', 'string', 'max:500'],
-            'payment_method' => ['required', Rule::in(['cod'])],
+            'payment_method' => ['required', Rule::in($payments->enabledKeys())],
         ], [
             'phone.regex' => 'Enter a valid Indian mobile number, for example 9975165154.',
             'pincode.regex' => 'Enter a valid six-digit PIN code, for example 411048.',
-            'payment_method.in' => 'That payment method is not available yet. Choose Cash on Delivery.',
+            'payment_method.in' => 'That payment method is not available. Choose Cash on Delivery.',
             'house_number.required' => 'Enter the house or building number.',
             'street_area.required' => 'Enter the street and area.',
         ]);
@@ -93,7 +95,7 @@ class CheckoutController extends Controller
                 'subtotal' => $subtotal,
                 'delivery_fee' => $deliveryFee,
                 'total' => $total,
-                'payment_method' => 'cod',
+                'payment_method' => $data['payment_method'],
                 'payment_status' => 'pending',
                 'status' => 'placed',
                 'placed_at' => now(),
@@ -119,7 +121,7 @@ class CheckoutController extends Controller
 
             ShopPayment::create([
                 'shop_order_id' => $order->id,
-                'provider' => 'cod',
+                'provider' => $data['payment_method'],
                 'amount' => $total,
                 'status' => 'pending',
             ]);
@@ -133,6 +135,14 @@ class CheckoutController extends Controller
         session(['shop_order_refs' => array_values(array_unique($references))]);
 
         $cart->clear();
+        $payment = $order->payments()->latest('id')->firstOrFail();
+
+        // Online orders wait for a gateway-verified payment before the
+        // customer gets the confirmation mail. COD is confirmed at once.
+        if ($data['payment_method'] !== 'cod') {
+            return redirect()->route('payments.pay', $payment);
+        }
+
         $notifier->send($order, 'confirmed');
 
         return redirect()

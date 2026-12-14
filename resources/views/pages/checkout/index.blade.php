@@ -85,7 +85,7 @@
 
                             <div class="field @error('city') has-error @enderror">
                                 <label for="city">City <span class="req">*</span></label>
-                                <input class="input" type="text" id="city" name="city" value="{{ old('city', $user->city ?: 'Pune') }}" required maxlength="100" autocomplete="address-level2">
+                                <input class="input" type="text" id="city" name="city" value="{{ old('city', $user?->city ?: 'Pune') }}" required maxlength="100" autocomplete="address-level2">
                                 @error('city') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
@@ -104,36 +104,38 @@
 
                         <h3 class="mt-lg">Payment method</h3>
 
-                        <div class="payment-options">
-                            <label class="payment-option">
-                                <input type="radio" name="payment_method" value="cod" checked>
-                                <span>
-                                    <strong>Cash on Delivery</strong>
-                                    <small>Pay when the order arrives. The order is confirmed now and the payment stays pending.</small>
-                                </span>
-                            </label>
+                        @if ($errors->has('payment_method'))
+                            <p class="error-text">{{ $errors->first('payment_method') }}</p>
+                        @endif
 
-                            @foreach ($onlineMethods as $key => $method)
+                        <div class="payment-options">
+                            @foreach ($paymentMethods as $key => $method)
                                 <label class="payment-option {{ $method['enabled'] ? '' : 'is-disabled' }}">
-                                    <input type="radio" name="payment_method" value="{{ $key }}" @disabled(! $method['enabled'])>
+                                    <input type="radio" name="payment_method" value="{{ $key }}"
+                                           @checked(old('payment_method', 'cod') === $key)
+                                           @disabled(! $method['enabled'])>
                                     <span>
-                                        <strong>{{ $method['label'] }}</strong>
-                                        <small>
-                                            @if ($method['enabled'])
-                                                Pay online through the connected gateway.
-                                            @else
-                                                Waiting for merchant credentials. This option turns on after the gateway is connected.
-                                            @endif
-                                        </small>
+                                        <strong>
+                                            {{ $method['label'] }}
+                                            @if ($method['gateway'])<span class="small">(UPI)</span>@endif
+                                        </strong>
+                                        <small>{{ $method['description'] }}</small>
+                                        @if (! $method['enabled'])
+                                            <small class="error-text">Not available yet. The gateway keys are not set.</small>
+                                        @endif
                                     </span>
                                 </label>
                             @endforeach
                         </div>
 
+                        @if ($sandbox)
+                            <p class="small">Payment gateways are in sandbox (test) mode. No real money moves until live merchant keys are set.</p>
+                        @endif
+
                         <div class="mt-md">
                             <button class="btn btn--gold" type="submit">Place Order</button>
                         </div>
-                        <p class="small mt-sm">A product with no online price stays enquiry-only. For custom-made items and unpriced products, <a href="{{ route('quotes.create', ['category' => 'corporate']) }}">request a quotation</a>; the team will confirm the amount before any work starts.</p>
+                        <p class="small mt-sm">Online payments open the provider's secure page. Kings Enterprises never sees your UPI PIN, card number or bank password. A product with no online price stays enquiry-only. For custom-made items and unpriced products, <a href="{{ route('quotes.create', ['category' => 'corporate']) }}">request a quotation</a>; the team will confirm the amount before any work starts.</p>
                     </div>
 
                     <aside class="cart-summary form-card">

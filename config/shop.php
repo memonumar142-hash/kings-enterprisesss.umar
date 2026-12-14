@@ -22,6 +22,8 @@ return [
 
     'payment_methods' => [
         'cod' => 'Cash on Delivery',
+        'phonepe' => 'PhonePe',
+        'gpay' => 'Google Pay',
     ],
 
     /*
@@ -31,11 +33,11 @@ return [
     'online_methods' => [
         'phonepe' => [
             'label' => 'PhonePe',
-            'enabled' => filled(env('PHONEPE_MERCHANT_ID')) && filled(env('PHONEPE_CLIENT_SECRET')),
+            'enabled' => filled(env('PHONEPE_CLIENT_ID')) && filled(env('PHONEPE_CLIENT_SECRET')),
         ],
         'gpay' => [
-            'label' => 'Google Pay (UPI)',
-            'enabled' => filled(env('UPI_GATEWAY_KEY')) && filled(env('UPI_GATEWAY_SECRET')),
+            'label' => 'Google Pay',
+            'enabled' => filled(env('RAZORPAY_KEY_ID')) && filled(env('RAZORPAY_KEY_SECRET')),
         ],
     ],
 

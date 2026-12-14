@@ -52,6 +52,40 @@
                     <p>{{ $order->courier_name }} @if ($order->tracking_number) · Tracking {{ $order->tracking_number }} @endif</p>
                 @endif
 
+                <h3>Payment</h3>
+                <p>{{ $order->paymentMethodLabel() }} · <strong>{{ $order->paymentStatusLabel() }}</strong></p>
+
+                @if ($order->payments->isNotEmpty())
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Attempt</th><th>Method</th><th>Transaction</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach ($order->payments as $payment)
+                                    <tr>
+                                        <td>{{ $payment->created_at->format('j M Y, H:i') }}</td>
+                                        <td>{{ $payment->methodLabel() }}</td>
+                                        <td>{{ $payment->transaction_id ?: '—' }}</td>
+                                        <td>{{ money_inr((float) $payment->amount) }}</td>
+                                        <td>{{ config('shop.payment_statuses.'.$payment->status) ?? ucfirst($payment->status) }}</td>
+                                        <td>
+                                            @if ($payment->isPaid())
+                                                <a class="btn btn--outline btn--sm" href="{{ route('payments.receipt', $payment) }}">Receipt</a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                @if ($order->canRetryPayment())
+                    <form method="POST" action="{{ route('payments.retry', $order) }}" class="mt-md">
+                        @csrf
+                        <button class="btn btn--gold" type="submit">Pay now</button>
+                    </form>
+                @endif
+
                 <div class="btn-row mt-md">
                     <a class="btn btn--outline" href="{{ route('track.show', $order) }}">Tracking page</a>
                     <a class="btn btn--outline" href="{{ route('shop-orders.index') }}">All orders</a>

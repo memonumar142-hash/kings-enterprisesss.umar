@@ -93,14 +93,20 @@
             @if ($order->payments->isNotEmpty())
                 <div class="table-wrap" style="margin-top:16px">
                     <table class="admin-table">
-                        <thead><tr><th>Provider</th><th>Transaction</th><th>Amount</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Method</th><th>Gateway order</th><th>Transaction</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                             @foreach ($order->payments as $payment)
                                 <tr>
-                                    <td>{{ $payment->provider }}</td>
+                                    <td>{{ $payment->methodLabel() }}</td>
+                                    <td><span class="sub">{{ $payment->provider_order_id ?: '—' }}</span></td>
                                     <td>{{ $payment->transaction_id ?: '—' }}</td>
                                     <td>₹{{ number_format((float) $payment->amount, 2) }}</td>
                                     <td>{{ $payment->status }}</td>
+                                    <td>
+                                        @if ($payment->isPaid())
+                                            <a class="btn btn--outline btn--sm" href="{{ route('payments.receipt', $payment) }}">Receipt</a>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

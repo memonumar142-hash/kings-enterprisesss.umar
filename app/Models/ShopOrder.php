@@ -43,6 +43,24 @@ class ShopOrder extends Model
         return $this->hasMany(ShopPayment::class);
     }
 
+    public function latestPayment(): ?ShopPayment
+    {
+        return $this->payments()->latest('id')->first();
+    }
+
+    public function paidPayment(): ?ShopPayment
+    {
+        return $this->payments()->where('status', 'paid')->latest('id')->first();
+    }
+
+    /** An online order that still needs money: pending or failed, not cancelled. */
+    public function canRetryPayment(): bool
+    {
+        return in_array($this->payment_method, ['phonepe', 'gpay'], true)
+            && $this->payment_status !== 'paid'
+            && $this->status !== 'cancelled';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

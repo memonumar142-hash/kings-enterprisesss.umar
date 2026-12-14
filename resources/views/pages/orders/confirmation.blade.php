@@ -70,8 +70,30 @@
                     <p class="small"><strong>Delivery instructions:</strong> {{ $order->instructions }}</p>
                 @endif
 
+                <h3 class="mt-lg">Payment</h3>
+                <p>
+                    {{ $order->paymentMethodLabel() }} · <strong>{{ $order->paymentStatusLabel() }}</strong>
+                    @if ($order->paidPayment())
+                        · Transaction {{ $order->paidPayment()->transaction_id }}
+                    @endif
+                </p>
+                @if ($order->payment_method !== 'cod' && $order->canRetryPayment())
+                    <p class="small">This online payment is not complete. The order is saved, and you can try the payment again.</p>
+                @endif
+
                 <div class="btn-row mt-md">
-                    <a class="btn btn--gold" href="{{ route('track.show', $order) }}">Track Order</a>
+                    @if ($order->paidPayment())
+                        <a class="btn btn--gold" href="{{ route('payments.receipt', $order->paidPayment()) }}">Payment receipt</a>
+                    @endif
+
+                    @if ($order->canRetryPayment())
+                        <form method="POST" action="{{ route('payments.retry', $order) }}">
+                            @csrf
+                            <button class="btn btn--gold" type="submit">Pay now</button>
+                        </form>
+                    @endif
+
+                    <a class="btn btn--outline" href="{{ route('track.show', $order) }}">Track Order</a>
                     <a class="btn btn--outline" href="{{ route('fuel.index') }}">Continue Shopping</a>
                 </div>
 

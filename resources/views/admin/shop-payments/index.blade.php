@@ -61,7 +61,7 @@
             <div class="table-wrap">
                 <table class="admin-table">
                     <thead>
-                        <tr><th>Order</th><th>Customer</th><th>Method</th><th>Transaction</th><th>Amount</th><th>Status</th><th></th></tr>
+                        <tr><th>Order</th><th>Customer</th><th>Method</th><th>Gateway order</th><th>Transaction</th><th>Amount</th><th>Status</th><th></th></tr>
                     </thead>
                     <tbody>
                         @foreach ($payments as $payment)
@@ -74,13 +74,22 @@
                                     {{ $payment->order?->customer_name ?? '—' }}
                                     <span class="sub">{{ $payment->order?->phone }}</span>
                                 </td>
-                                <td>{{ config('shop.payment_methods.'.$payment->provider) ?? ucfirst($payment->provider) }}</td>
+                                <td>{{ $payment->methodLabel() }}</td>
+                                <td><span class="sub">{{ $payment->provider_order_id ?: '—' }}</span></td>
                                 <td>{{ $payment->transaction_id ?: '—' }}</td>
                                 <td class="nowrap">{{ money_inr((float) $payment->amount) }}</td>
-                                <td><span class="badge badge--{{ $payment->status === 'paid' ? 'completed' : ($payment->status === 'failed' ? 'cancelled' : 'pending') }}">{{ config('shop.payment_statuses.'.$payment->status) ?? ucfirst($payment->status) }}</span></td>
+                                <td>
+                                    <span class="badge badge--{{ $payment->status === 'paid' ? 'completed' : ($payment->status === 'failed' ? 'cancelled' : 'pending') }}">{{ config('shop.payment_statuses.'.$payment->status) ?? ucfirst($payment->status) }}</span>
+                                    @if ($payment->verified_at)
+                                        <span class="sub">{{ $payment->verified_at->format('d M Y, H:i') }}</span>
+                                    @endif
+                                </td>
                                 <td class="nowrap">
                                     @if ($payment->order)
                                         <a class="btn btn--outline btn--sm" href="{{ route('admin.shop-orders.show', $payment->order) }}">Open order</a>
+                                    @endif
+                                    @if ($payment->isPaid())
+                                        <a class="btn btn--outline btn--sm" href="{{ route('payments.receipt', $payment) }}">Receipt</a>
                                     @endif
                                 </td>
                             </tr>

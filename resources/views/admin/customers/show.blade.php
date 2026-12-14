@@ -6,9 +6,12 @@
 @section('content')
     <div class="page-head">
         <div>
-            <span class="eyebrow">Customer</span>
-            <h1>{{ $name }}</h1>
-            <p>{{ $phone }}{{ $email ? ' · '.$email : '' }} · {{ $orders->count() }} order(s) · {{ $appointments->count() }} appointment(s)</p>
+            <span class="eyebrow">Customer profile</span>
+            <h1>{{ $name }} @if ($isRepeat)<span class="badge badge--quoted">Repeat customer</span>@endif</h1>
+            <p>{{ $phone }}{{ $email ? ' · '.$email : '' }} · {{ $shopOrders->count() }} shop order(s) · {{ $orders->count() }} tailoring order(s) · {{ $appointments->count() }} appointment(s)</p>
+            @if ($account)
+                <p class="small">Registered {{ $account->created_at->format('d M Y') }} · Last sign in {{ $account->last_login_at?->format('d M Y') ?: 'never' }}</p>
+            @endif
         </div>
         <div class="row-actions">
             <a class="btn btn--gold" href="{{ route('admin.orders.create') }}">New order</a>
@@ -31,7 +34,58 @@
     @endif
 
     <div class="card card--flush">
-        <div class="card__head"><h2>Orders</h2></div>
+        <div class="card__head">
+            <h2>Online shop orders</h2>
+            <span class="hint">Order history from the website shop.</span>
+        </div>
+        @if ($shopOrders->isEmpty())
+            <div class="empty-note">No online shop orders for this customer.</div>
+        @else
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Payment</th><th>Placed</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach ($shopOrders as $shopOrder)
+                            <tr>
+                                <td class="strong nowrap">{{ $shopOrder->reference }}</td>
+                                <td>{{ $shopOrder->items_count }}</td>
+                                <td class="nowrap">{{ money_inr((float) $shopOrder->total) }}</td>
+                                <td class="nowrap">{{ $shopOrder->paymentMethodLabel() }}<span class="sub">{{ $shopOrder->paymentStatusLabel() }}</span></td>
+                                <td class="nowrap">{{ $shopOrder->placed_at?->format('d M Y') }}</td>
+                                <td><span class="badge badge--new">{{ $shopOrder->statusLabel() }}</span></td>
+                                <td><a class="btn btn--outline btn--sm" href="{{ route('admin.shop-orders.show', $shopOrder) }}">Open</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+
+    <div class="card card--flush">
+        <div class="card__head">
+            <h2>Delivery addresses</h2>
+            <span class="hint">Use these addresses to fulfil orders.</span>
+        </div>
+        @if ($addresses->isEmpty())
+            <div class="empty-note">No address recorded yet.</div>
+        @else
+            <div class="address-grid">
+                @foreach ($addresses as $address)
+                    <div class="address-card">
+                        <strong>{{ $address['label'] }}</strong>
+                        <p>{!! implode('<br>', array_map(fn ($line) => e($line), $address['lines'])) !!}</p>
+                        @if ($address['recorded'])
+                            <span class="sub">Recorded {{ $address['recorded']->format('d M Y') }}</span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <div class="card card--flush">
+        <div class="card__head"><h2>Tailoring orders</h2></div>
         @if ($orders->isEmpty())
             <div class="empty-note">No orders recorded for this phone number.</div>
         @else

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Order Confirmed')
-@section('description', 'Your Kings Enterprises order has been received.')
+@section('title', 'Order Placed')
+@section('description', 'Your Kings Enterprises order has been received and sent to our team.')
 
 @section('content')
     <section class="page-hero page-hero--slim">
         <div class="container">
-            <h1>Order Confirmed</h1>
-            <p>Thank you. Your order has been received and saved.</p>
+            <h1>Order Placed</h1>
+            <p>Thank you. Your order has been received and saved. Our team will confirm it.</p>
         </div>
     </section>
 
@@ -23,7 +23,7 @@
             <div class="form-card">
                 <span class="eyebrow">Order {{ $order->reference }}</span>
                 <h2>We have your order, {{ $order->customer_name }}.</h2>
-                <p>Our team will review it and contact you if we need more detail. You can follow the progress on the tracking page at any time.</p>
+                <p>Our team will review and confirm it. We will contact you if we need more detail. You can follow the progress on the tracking page at any time.</p>
 
                 <dl class="summary-list">
                     <div><dt>Order number</dt><dd>{{ $order->reference }}</dd></div>

@@ -21,10 +21,14 @@ class ShopOrderController extends Controller
         $paymentStatus = (string) $request->query('payment_status', '');
         $method = (string) $request->query('payment_method', '');
         $company = (string) $request->query('company', '');
+        $from = $this->validDate($request->query('from'));
+        $to = $this->validDate($request->query('to'));
 
         $orders = ShopOrder::query()
             ->withCount('items')
             ->search($term)
+            ->when($from, fn ($query) => $query->whereDate('placed_at', '>=', $from))
+            ->when($to, fn ($query) => $query->whereDate('placed_at', '<=', $to))
             ->when(array_key_exists($status, config('shop.statuses')), fn ($query) => $query->where('status', $status))
             ->when(array_key_exists($paymentStatus, config('shop.payment_statuses')), fn ($query) => $query->where('payment_status', $paymentStatus))
             ->when($method !== '' && array_key_exists($method, config('shop.payment_methods')), fn ($query) => $query->where('payment_method', $method))
@@ -47,8 +51,22 @@ class ShopOrderController extends Controller
             'paymentStatus' => $paymentStatus,
             'method' => $method,
             'company' => $company,
+            'from' => $from,
+            'to' => $to,
             'counts' => $counts,
         ]);
+    }
+
+    /** Keep only a real date in Y-m-d form. */
+    protected function validDate(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '' || ! strtotime($value)) {
+            return null;
+        }
+
+        return date('Y-m-d', strtotime($value));
     }
 
     public function show(ShopOrder $shopOrder): View
@@ -62,7 +80,9 @@ class ShopOrderController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(ShopOrder::statusKeys())],
-            'note' => ['nullable', 'string', 'max:255'],
+            'note' => ['nullable', 'string', 'max:255', 'required_if:status,cancelled'],
+        ], [
+            'note.required_if' => 'Give a reason when you cancel an order. The customer and the history keep it.',
         ]);
 
         if ($shopOrder->status === $data['status']) {
@@ -81,13 +101,16 @@ class ShopOrderController extends Controller
 
         AuditLog::record('shop_order.status', $shopOrder, 'Order '.$shopOrder->reference.' moved to '.$shopOrder->statusLabel().'.');
 
-        $sent = $notifier->send($shopOrder, $data['status']);
+        // Confirming a placed order sends no second confirmation email.
+        $sent = in_array($data['status'], OrderNotifier::STATUS_CHANGE_EMAILS, true)
+            ? $notifier->send($shopOrder, $data['status'])
+            : false;
 
         $message = 'Order status changed to '.$shopOrder->statusLabel().'.';
 
         if ($sent) {
             $message .= ' The customer email was handed to the mail service.';
-        } elseif (in_array($data['status'], OrderNotifier::EMAIL_STATUSES, true)) {
+        } elseif (in_array($data['status'], OrderNotifier::STATUS_CHANGE_EMAILS, true)) {
             $message .= ' The customer email could not be sent. Check the mail settings.';
         }
 

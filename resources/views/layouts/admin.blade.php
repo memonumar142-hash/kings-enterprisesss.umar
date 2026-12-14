@@ -7,7 +7,7 @@
     $unpaidInvoices = \App\Models\Invoice::where('payment_status', '!=', 'paid')->count();
     $lowStock = \App\Models\Fabric::lowStock()->count();
     $unreadNotifications = \App\Models\AppNotification::unreadCountForAdmins();
-    $newShopOrders = \App\Models\ShopOrder::where('status', 'confirmed')->count();
+    $newShopOrders = \App\Models\ShopOrder::where('status', 'placed')->count();
     $navItems = [
         ['section' => 'Main'],
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],

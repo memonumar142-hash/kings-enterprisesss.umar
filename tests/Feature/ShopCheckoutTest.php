@@ -117,7 +117,7 @@ class ShopCheckoutTest extends TestCase
 
         $this->assertSame('cod', $order->payment_method);
         $this->assertSame('pending', $order->payment_status);
-        $this->assertSame('confirmed', $order->status);
+        $this->assertSame('placed', $order->status);
         $this->assertSame('9975165154', $order->phone);
         $this->assertSame('998.00', (string) $order->subtotal);
         $this->assertDatabaseHas('shop_order_items', [
@@ -128,7 +128,7 @@ class ShopCheckoutTest extends TestCase
         ]);
         $this->assertDatabaseHas('shop_order_status_history', [
             'shop_order_id' => $order->id,
-            'status' => 'confirmed',
+            'status' => 'placed',
         ]);
 
         Mail::assertSent(ShopOrderMail::class, function (ShopOrderMail $mail) use ($order) {
@@ -166,7 +166,7 @@ class ShopCheckoutTest extends TestCase
         $this->get(route('track.show', $order))
             ->assertOk()
             ->assertSee($order->reference)
-            ->assertSee('Order Confirmed');
+            ->assertSee('Placed');
     }
 
     public function test_a_guest_cannot_open_another_customer_order(): void
@@ -208,6 +208,97 @@ class ShopCheckoutTest extends TestCase
         $packedMails = Mail::sent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'packed');
 
         $this->assertCount(1, $packedMails);
+    }
+
+    public function test_admin_can_confirm_a_placed_order_without_a_second_email(): void
+    {
+        Mail::fake();
+        $order = $this->order();
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.shop-orders.status', $order), [
+                'status' => 'confirmed',
+                'note' => 'Customer details checked.',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame('confirmed', $order->fresh()->status);
+        $this->assertDatabaseHas('shop_order_status_history', [
+            'shop_order_id' => $order->id,
+            'status' => 'confirmed',
+            'admin_id' => $admin->id,
+            'note' => 'Customer details checked.',
+        ]);
+
+        // Only the placement email exists. Confirming stays quiet.
+        $confirmedMails = Mail::sent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'confirmed');
+        $this->assertCount(1, $confirmedMails);
+    }
+
+    public function test_cancelling_needs_a_reason_and_keeps_it_in_the_history(): void
+    {
+        Mail::fake();
+        $order = $this->order();
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.shop-orders.status', $order), ['status' => 'cancelled'])
+            ->assertSessionHasErrors('note');
+
+        $this->assertSame('placed', $order->fresh()->status);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.shop-orders.status', $order), [
+                'status' => 'cancelled',
+                'note' => 'Size is not available.',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertDatabaseHas('shop_order_status_history', [
+            'shop_order_id' => $order->id,
+            'status' => 'cancelled',
+            'note' => 'Size is not available.',
+            'admin_id' => $admin->id,
+        ]);
+        Mail::assertSent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'cancelled');
+    }
+
+    public function test_date_filter_shows_only_orders_in_the_range(): void
+    {
+        $old = $this->shopOrderForDate('Old Order', now()->subDays(10));
+        $recent = $this->shopOrderForDate('Recent Order', now());
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.shop-orders.index', [
+                'from' => now()->subDays(2)->format('Y-m-d'),
+                'to' => now()->format('Y-m-d'),
+            ]))
+            ->assertOk()
+            ->assertSee($recent->reference)
+            ->assertDontSee($old->reference);
+    }
+
+    protected function shopOrderForDate(string $name, $date): ShopOrder
+    {
+        return ShopOrder::create([
+            'reference' => ShopOrder::generateReference(),
+            'customer_name' => $name,
+            'email' => strtolower(str_replace(' ', '.', $name)).'@example.com',
+            'phone' => '9975165154',
+            'address_line' => '12 Test Road',
+            'city' => 'Pune',
+            'state' => 'Maharashtra',
+            'pincode' => '411048',
+            'subtotal' => 100,
+            'delivery_fee' => 0,
+            'total' => 100,
+            'payment_method' => 'cod',
+            'payment_status' => 'pending',
+            'status' => 'placed',
+            'placed_at' => $date,
+        ]);
     }
 
     public function test_customers_cannot_reach_the_admin_shop_orders(): void

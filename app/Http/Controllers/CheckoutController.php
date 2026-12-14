@@ -88,7 +88,7 @@ class CheckoutController extends Controller
                 'total' => $total,
                 'payment_method' => 'cod',
                 'payment_status' => 'pending',
-                'status' => 'confirmed',
+                'status' => 'placed',
                 'placed_at' => now(),
             ]);
 
@@ -106,7 +106,7 @@ class CheckoutController extends Controller
             }
 
             $order->history()->create([
-                'status' => 'confirmed',
+                'status' => 'placed',
                 'note' => 'Order placed by the customer.',
             ]);
 
@@ -130,7 +130,7 @@ class CheckoutController extends Controller
 
         return redirect()
             ->route('shop-orders.confirmation', $order)
-            ->with('shop_status', 'Your order is confirmed.');
+            ->with('shop_status', 'Your order has been placed and sent to our team.');
     }
 
     /** Keep the last ten digits of an Indian number. */

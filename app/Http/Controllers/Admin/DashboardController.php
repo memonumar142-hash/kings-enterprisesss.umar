@@ -46,7 +46,7 @@ class DashboardController extends Controller
             // Online shop figures. All values come from the database.
             'shop_total_orders' => ShopOrder::count(),
             'shop_sales' => round((float) ShopOrder::where('status', '!=', 'cancelled')->sum('total'), 2),
-            'shop_pending' => ShopOrder::where('status', 'confirmed')->count(),
+            'shop_pending' => ShopOrder::whereIn('status', ['placed', 'confirmed'])->count(),
             'shop_processing' => ShopOrder::whereIn('status', ['processing', 'packed', 'shipped'])->count(),
             'shop_delivered' => ShopOrder::where('status', 'delivered')->count(),
             'shop_pending_payments' => ShopOrder::where('payment_status', 'pending')->where('status', '!=', 'cancelled')->count(),

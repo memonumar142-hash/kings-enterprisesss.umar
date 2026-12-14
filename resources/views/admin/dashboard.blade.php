@@ -84,10 +84,10 @@
     </div>
 
     <div class="stats-grid stats-grid--tight">
-        <a class="stat-card" href="{{ route('admin.shop-orders.index', ['status' => 'confirmed']) }}">
+        <a class="stat-card" href="{{ route('admin.shop-orders.index') }}">
             <span>Pending orders</span>
             <strong>{{ $stats['shop_pending'] }}</strong>
-            <small>Order confirmed, work not started</small>
+            <small>Placed or confirmed, waiting for the team</small>
         </a>
         <a class="stat-card" href="{{ route('admin.shop-orders.index', ['status' => 'processing']) }}">
             <span>Processing orders</span>
@@ -142,7 +142,7 @@
         @if ($recentShopOrders->isEmpty())
             <div class="empty-note">No shop orders yet. New orders from the website appear here.</div>
         @else
-            @php($tones = ['confirmed' => 'new', 'processing' => 'progress', 'packed' => 'progress', 'shipped' => 'progress', 'delivered' => 'done', 'cancelled' => 'danger'])
+            @php($tones = ['placed' => 'new', 'confirmed' => 'new', 'processing' => 'progress', 'packed' => 'progress', 'shipped' => 'progress', 'delivered' => 'done', 'cancelled' => 'danger'])
             <div class="table-wrap">
                 <table class="admin-table">
                     <thead>

@@ -42,6 +42,17 @@
     <div class="admin-form-grid">
         <div class="card">
             <div class="card__head"><h2>Status</h2><span class="hint">The customer is emailed only when the status really changes.</span></div>
+
+            @if ($order->status === 'placed')
+                <form method="POST" action="{{ route('admin.shop-orders.status', $order) }}" style="margin-bottom:14px">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="status" value="confirmed">
+                    <input type="hidden" name="note" value="Order confirmed by the administrator.">
+                    <button class="btn btn--gold" type="submit">Confirm order</button>
+                </form>
+            @endif
+
             <form method="POST" action="{{ route('admin.shop-orders.status', $order) }}">
                 @csrf
                 @method('PATCH')
@@ -54,8 +65,9 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="note">Note for the history <span class="small">(optional)</span></label>
-                    <input class="input" type="text" id="note" name="note" maxlength="255" placeholder="Packed by the workshop team">
+                    <label for="note">Note or cancellation reason</label>
+                    <input class="input" type="text" id="note" name="note" maxlength="255" placeholder="Reason is required to cancel">
+                    <span class="hint">A cancellation needs a reason. The reason is saved in the history.</span>
                 </div>
                 <button class="btn btn--navy" type="submit">Update status</button>
             </form>

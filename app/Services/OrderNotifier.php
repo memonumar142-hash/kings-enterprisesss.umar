@@ -9,8 +9,11 @@ use Illuminate\Support\Facades\Mail;
 
 class OrderNotifier
 {
-    /** Statuses that send a customer email. Processing has no email. */
+    /** Statuses that send a customer email when the order is placed. */
     public const EMAIL_STATUSES = ['confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
+
+    /** Status changes that notify the customer. Confirming a placed order stays quiet. */
+    public const STATUS_CHANGE_EMAILS = ['packed', 'shipped', 'delivered', 'cancelled'];
 
     public function send(ShopOrder $order, string $status): bool
     {

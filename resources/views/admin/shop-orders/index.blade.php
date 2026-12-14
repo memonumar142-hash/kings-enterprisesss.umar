@@ -4,7 +4,7 @@
 @section('heading', 'Shop Orders')
 
 @php
-    $tones = ['confirmed' => 'new', 'processing' => 'progress', 'packed' => 'progress', 'shipped' => 'progress', 'delivered' => 'done', 'cancelled' => 'danger'];
+    $tones = ['placed' => 'new', 'confirmed' => 'new', 'processing' => 'progress', 'packed' => 'progress', 'shipped' => 'progress', 'delivered' => 'done', 'cancelled' => 'danger'];
 @endphp
 
 @section('content')
@@ -22,6 +22,14 @@
             <div class="field">
                 <label for="q">Search</label>
                 <input class="input" type="search" id="q" name="q" value="{{ $term }}" placeholder="Order, name, phone or email">
+            </div>
+            <div class="field">
+                <label for="from">From</label>
+                <input class="input" type="date" id="from" name="from" value="{{ $from }}">
+            </div>
+            <div class="field">
+                <label for="to">To</label>
+                <input class="input" type="date" id="to" name="to" value="{{ $to }}">
             </div>
             <div class="field">
                 <label for="status">Order status</label>

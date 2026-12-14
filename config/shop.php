@@ -11,7 +11,8 @@
 return [
 
     'statuses' => [
-        'confirmed' => ['label' => 'Order Confirmed'],
+        'placed' => ['label' => 'Placed'],
+        'confirmed' => ['label' => 'Confirmed'],
         'processing' => ['label' => 'Processing'],
         'packed' => ['label' => 'Packed'],
         'shipped' => ['label' => 'Shipped'],

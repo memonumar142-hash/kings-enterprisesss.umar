@@ -11,7 +11,7 @@
         </div>
     @endif
 
-    <ol class="order-steps">
+    <ol class="order-steps" style="grid-template-columns: repeat({{ count($steps) }}, minmax(0, 1fr));">
         @foreach ($steps as $index => $step)
             @php
                 $state = $order->isCancelled()

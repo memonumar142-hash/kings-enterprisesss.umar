@@ -17,9 +17,20 @@ class EnquiryController extends Controller
         $categories = config('kings.enquiry_categories');
         $uniformCategories = config('kings.uniform_categories');
 
+        // A product page can start a quotation request for an unpriced or
+        // custom-made item. The product name is put in the requirements box.
+        $product = trim((string) $request->query('product'));
+        $company = trim((string) $request->query('company'));
+        $requirements = null;
+
+        if ($product !== '') {
+            $requirements = 'Quotation for '.$product.($company !== '' ? ' ('.$company.' uniform collection)' : '').'.';
+        }
+
         return view('pages.quotes.create', [
             'categories' => $categories,
             'uniformCategories' => $uniformCategories,
+            'preselectedRequirements' => $requirements,
             'preselectedCategory' => array_key_exists((string) $request->query('category'), $categories)
                 ? $request->query('category')
                 : null,

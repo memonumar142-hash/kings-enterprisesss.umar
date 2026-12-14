@@ -48,7 +48,8 @@ class ShopCheckoutTest extends TestCase
             'customer_name' => 'Test Buyer',
             'email' => 'buyer@example.com',
             'phone' => '+91 99751 65154',
-            'address_line' => '12 Test Road, Kondhwa',
+            'house_number' => 'Flat 4B, Sai Residency',
+            'street_area' => '12 Test Road, Kondhwa',
             'city' => 'Pune',
             'state' => 'Maharashtra',
             'pincode' => '411048',
@@ -120,6 +121,9 @@ class ShopCheckoutTest extends TestCase
         $this->assertSame('placed', $order->status);
         $this->assertSame('9975165154', $order->phone);
         $this->assertSame('998.00', (string) $order->subtotal);
+        $this->assertSame('Flat 4B, Sai Residency', $order->house_number);
+        $this->assertSame('12 Test Road, Kondhwa', $order->street_area);
+        $this->assertSame('Flat 4B, Sai Residency, 12 Test Road, Kondhwa', $order->address_line);
         $this->assertDatabaseHas('shop_order_items', [
             'shop_order_id' => $order->id,
             'company' => 'hpcl',
@@ -308,6 +312,117 @@ class ShopCheckoutTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => false]))
             ->get(route('admin.shop-orders.index'))
             ->assertForbidden();
+    }
+
+    public function test_checkout_requires_every_delivery_field_and_valid_contact_details(): void
+    {
+        $this->addToCart($this->product());
+
+        $this->post(route('checkout.store'), [])
+            ->assertSessionHasErrors([
+                'customer_name', 'email', 'phone', 'house_number', 'street_area', 'city', 'state', 'pincode',
+            ]);
+
+        $this->post(route('checkout.store'), array_merge($this->delivery(), [
+            'email' => 'not-an-email',
+            'phone' => '12345',
+            'house_number' => '',
+            'street_area' => 'X',
+            'pincode' => '000',
+        ]))->assertSessionHasErrors(['email', 'phone', 'house_number', 'street_area', 'pincode']);
+
+        $this->assertDatabaseCount('shop_orders', 0);
+    }
+
+    public function test_registered_customer_details_are_filled_in_at_checkout(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Priya Sharma',
+            'email' => 'priya@example.com',
+            'phone' => '9975165154',
+            'address' => '88 Market Lane',
+            'city' => 'Pune',
+            'pincode' => '411048',
+            'is_admin' => false,
+        ]);
+
+        $this->addToCart($this->product());
+
+        $this->actingAs($user)
+            ->get(route('checkout.index'))
+            ->assertOk()
+            ->assertSee('Priya Sharma')
+            ->assertSee('priya@example.com')
+            ->assertSee('88 Market Lane')
+            ->assertSee('411048')
+            ->assertSee('name="house_number"', false)
+            ->assertSee('name="street_area"', false)
+            ->assertSee('name="instructions"', false);
+    }
+
+    public function test_order_saves_the_address_and_uses_database_prices(): void
+    {
+        $product = $this->product(['price' => 499]);
+        $this->addToCart($product, 2);
+
+        $this->post(route('checkout.store'), array_merge($this->delivery(), [
+            'subtotal' => 1,
+            'delivery_fee' => 0,
+            'total' => 1,
+            'instructions' => 'Call before delivery.',
+        ]))->assertRedirect();
+
+        $order = ShopOrder::query()->firstOrFail();
+
+        $this->assertNull($order->user_id);
+        $this->assertSame('998.00', (string) $order->subtotal);
+        $this->assertSame('998.00', (string) $order->total);
+        $this->assertSame('Call before delivery.', $order->instructions);
+        $this->assertSame('Flat 4B, Sai Residency', $order->house_number);
+        $this->assertSame('12 Test Road, Kondhwa', $order->street_area);
+        $this->assertDatabaseHas('shop_orders', [
+            'reference' => $order->reference,
+            'email' => 'buyer@example.com',
+            'pincode' => '411048',
+        ]);
+
+        $this->get(route('shop-orders.confirmation', $order))
+            ->assertOk()
+            ->assertSee($order->reference)
+            ->assertSee('Flat 4B, Sai Residency')
+            ->assertSee('12 Test Road, Kondhwa')
+            ->assertSee('Call before delivery.')
+            ->assertSee('998.00');
+    }
+
+    public function test_registered_checkout_links_the_order_to_the_account(): void
+    {
+        $user = User::factory()->create(['is_admin' => false]);
+        $this->addToCart($this->product());
+
+        $this->actingAs($user)
+            ->post(route('checkout.store'), $this->delivery())
+            ->assertRedirect();
+
+        $this->assertSame($user->id, ShopOrder::query()->firstOrFail()->user_id);
+    }
+
+    public function test_an_unpriced_product_starts_a_quotation_request(): void
+    {
+        $product = $this->product(['name' => 'HPCL Enquiry Jacket', 'price' => null]);
+
+        $this->get(route('fuel.product', ['hpcl', $product]))
+            ->assertOk()
+            ->assertSee('Request a Quote')
+            ->assertSee('No online prices are published');
+
+        $this->get(route('quotes.create', [
+            'category' => 'corporate',
+            'product' => $product->name,
+            'company' => 'HPCL',
+        ]))
+            ->assertOk()
+            ->assertSee('Quotation for HPCL Enquiry Jacket (HPCL uniform collection).');
     }
 
     public function test_product_page_offers_add_to_cart_only_when_a_price_exists(): void

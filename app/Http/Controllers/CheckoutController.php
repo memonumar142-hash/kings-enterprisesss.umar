@@ -55,7 +55,8 @@ class CheckoutController extends Controller
             'customer_name' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'max:190'],
             'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/'],
-            'address_line' => ['required', 'string', 'min:5', 'max:200'],
+            'house_number' => ['required', 'string', 'min:1', 'max:100'],
+            'street_area' => ['required', 'string', 'min:3', 'max:150'],
             'city' => ['required', 'string', 'min:2', 'max:100'],
             'state' => ['required', 'string', 'min:2', 'max:100'],
             'pincode' => ['required', 'regex:/^[1-9][0-9]{5}$/'],
@@ -65,7 +66,11 @@ class CheckoutController extends Controller
             'phone.regex' => 'Enter a valid Indian mobile number, for example 9975165154.',
             'pincode.regex' => 'Enter a valid six-digit PIN code, for example 411048.',
             'payment_method.in' => 'That payment method is not available yet. Choose Cash on Delivery.',
+            'house_number.required' => 'Enter the house or building number.',
+            'street_area.required' => 'Enter the street and area.',
         ]);
+
+        $data['address_line'] = trim($data['house_number'].', '.$data['street_area']);
 
         $subtotal = $cart->subtotal();
         $deliveryFee = (float) config('shop.delivery_fee', 0);
@@ -79,6 +84,8 @@ class CheckoutController extends Controller
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'address_line' => $data['address_line'],
+                'house_number' => $data['house_number'],
+                'street_area' => $data['street_area'],
                 'city' => $data['city'],
                 'state' => $data['state'],
                 'pincode' => $data['pincode'],

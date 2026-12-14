@@ -99,7 +99,7 @@
                             <div class="field field--full @error('requirements') has-error @enderror">
                                 <label for="requirements">Additional requirements <span class="small">(optional)</span></label>
                                 <textarea class="textarea" id="requirements" name="requirements" rows="4" maxlength="3000"
-                                          placeholder="Classes or roles, sizes, colours, delivery location, reference details.">{{ old('requirements') }}</textarea>
+                                          placeholder="Classes or roles, sizes, colours, delivery location, reference details.">{{ old('requirements', $preselectedRequirements ?? '') }}</textarea>
                                 @error('requirements') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 

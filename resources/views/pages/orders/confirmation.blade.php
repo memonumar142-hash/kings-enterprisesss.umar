@@ -30,6 +30,8 @@
                     <div><dt>Placed</dt><dd>{{ $order->placed_at?->format('j F Y, g:i A') }}</dd></div>
                     <div><dt>Payment</dt><dd>{{ $order->paymentMethodLabel() }} · {{ $order->paymentStatusLabel() }}</dd></div>
                     <div><dt>Status</dt><dd>{{ $order->statusLabel() }}</dd></div>
+                    <div><dt>Subtotal</dt><dd>₹{{ number_format((float) $order->subtotal, 2) }}</dd></div>
+                    <div><dt>Delivery</dt><dd>{{ (float) $order->delivery_fee > 0 ? '₹'.number_format((float) $order->delivery_fee, 2) : 'Free' }}</dd></div>
                     <div class="summary-list__total"><dt>Total</dt><dd>₹{{ number_format((float) $order->total, 2) }}</dd></div>
                 </dl>
 
@@ -37,7 +39,7 @@
                 <div class="table-wrap">
                     <table class="admin-table">
                         <thead>
-                            <tr><th>Item</th><th>Company</th><th>Size</th><th>Qty</th><th>Total</th></tr>
+                            <tr><th>Item</th><th>Company</th><th>Size</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>
                         </thead>
                         <tbody>
                             @foreach ($order->items as $item)
@@ -46,6 +48,7 @@
                                     <td>{{ $item->companyName() }}</td>
                                     <td>{{ $item->size ?: '—' }}</td>
                                     <td>{{ $item->quantity }}</td>
+                                    <td>₹{{ number_format((float) $item->unit_price, 2) }}</td>
                                     <td>₹{{ number_format((float) $item->line_total, 2) }}</td>
                                 </tr>
                             @endforeach
@@ -55,10 +58,17 @@
 
                 <h3 class="mt-lg">Delivery address</h3>
                 <p>
-                    {{ $order->address_line }}<br>
+                    @if ($order->house_number)
+                        {{ $order->house_number }}<br>
+                    @endif
+                    {{ $order->street_area ?: $order->address_line }}<br>
                     {{ $order->city }}, {{ $order->state }} {{ $order->pincode }}<br>
-                    {{ $order->phone }} · {{ $order->email }}
+                    {{ $order->customer_name }} · {{ $order->phone }} · {{ $order->email }}
                 </p>
+
+                @if ($order->instructions)
+                    <p class="small"><strong>Delivery instructions:</strong> {{ $order->instructions }}</p>
+                @endif
 
                 <div class="btn-row mt-md">
                     <a class="btn btn--gold" href="{{ route('track.show', $order) }}">Track Order</a>

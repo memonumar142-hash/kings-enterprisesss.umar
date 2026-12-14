@@ -12,6 +12,7 @@ class ShopOrder extends Model
 {
     protected $fillable = [
         'reference', 'user_id', 'customer_name', 'email', 'phone', 'address_line',
+        'house_number', 'street_area',
         'city', 'state', 'pincode', 'instructions', 'subtotal', 'delivery_fee',
         'total', 'payment_method', 'payment_status', 'status', 'tracking_number',
         'courier_name', 'admin_notes', 'placed_at',

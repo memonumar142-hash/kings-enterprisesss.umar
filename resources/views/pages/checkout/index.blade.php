@@ -40,6 +40,12 @@
                         <span class="eyebrow">Delivery details</span>
                         <h2>Where should we send the order?</h2>
 
+                        @auth
+                            <p class="small">Signed in as {{ auth()->user()->email }}. Your name, email and phone are filled in.</p>
+                        @else
+                            <p class="small">Checking out as a guest. You can <a href="{{ route('account.login') }}">sign in</a> to use your saved details.</p>
+                        @endauth
+
                         <div class="form-grid">
                             <div class="field @error('customer_name') has-error @enderror">
                                 <label for="customer_name">Full name <span class="req">*</span></label>
@@ -59,21 +65,27 @@
                                 @error('phone') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
-                            <div class="field @error('pincode') has-error @enderror">
-                                <label for="pincode">PIN code <span class="req">*</span></label>
-                                <input class="input" type="text" id="pincode" name="pincode" value="{{ old('pincode') }}" required maxlength="6" inputmode="numeric" placeholder="411048">
-                                @error('pincode') <span class="error-text">{{ $message }}</span> @enderror
+                            <div class="field @error('house_number') has-error @enderror">
+                                <label for="house_number">House or building number <span class="req">*</span></label>
+                                <input class="input" type="text" id="house_number" name="house_number" value="{{ old('house_number') }}" required maxlength="100" autocomplete="address-line1" placeholder="Flat 4B, Sai Residency">
+                                @error('house_number') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
-                            <div class="field field--full @error('address_line') has-error @enderror">
-                                <label for="address_line">House or building, street or area <span class="req">*</span></label>
-                                <input class="input" type="text" id="address_line" name="address_line" value="{{ old('address_line') }}" required maxlength="200" autocomplete="street-address">
-                                @error('address_line') <span class="error-text">{{ $message }}</span> @enderror
+                            <div class="field @error('street_area') has-error @enderror">
+                                <label for="street_area">Street and area <span class="req">*</span></label>
+                                <input class="input" type="text" id="street_area" name="street_area" value="{{ old('street_area', $user->address ?? '') }}" required maxlength="150" autocomplete="address-line2" placeholder="Kondhwa Khurd, near the main road">
+                                @error('street_area') <span class="error-text">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="field @error('pincode') has-error @enderror">
+                                <label for="pincode">PIN code <span class="req">*</span></label>
+                                <input class="input" type="text" id="pincode" name="pincode" value="{{ old('pincode', $user->pincode ?? '') }}" required maxlength="6" inputmode="numeric" placeholder="411048" autocomplete="postal-code">
+                                @error('pincode') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('city') has-error @enderror">
                                 <label for="city">City <span class="req">*</span></label>
-                                <input class="input" type="text" id="city" name="city" value="{{ old('city', 'Pune') }}" required maxlength="100" autocomplete="address-level2">
+                                <input class="input" type="text" id="city" name="city" value="{{ old('city', $user->city ?: 'Pune') }}" required maxlength="100" autocomplete="address-level2">
                                 @error('city') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
@@ -121,7 +133,7 @@
                         <div class="mt-md">
                             <button class="btn btn--gold" type="submit">Place Order</button>
                         </div>
-                        <p class="small mt-sm">A product with no online price stays enquiry-only. You are not charged here.</p>
+                        <p class="small mt-sm">A product with no online price stays enquiry-only. For custom-made items and unpriced products, <a href="{{ route('quotes.create', ['category' => 'corporate']) }}">request a quotation</a>; the team will confirm the amount before any work starts.</p>
                     </div>
 
                     <aside class="cart-summary form-card">

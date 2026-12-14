@@ -133,7 +133,7 @@
                     @endif
 
                     <div class="btn-row mt-md">
-                        <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'service' => $company['slug']]) }}">Request a Quote</a>
+                        <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'product' => $product->name, 'company' => $company['name']]) }}">Request a Quote</a>
                         <a class="btn btn--outline" href="{{ $site->whatsappUrl($whatsappMessage) }}" target="_blank" rel="noopener">
                             <x-icon name="whatsapp" />
                             Enquire on WhatsApp

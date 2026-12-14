@@ -67,8 +67,15 @@
                                     @csrf
                                     @method('PATCH')
                                     <label class="visually-hidden" for="qty-{{ $loop->index }}">Quantity</label>
-                                    <input class="input" type="number" id="qty-{{ $loop->index }}" name="quantity" value="{{ $line['qty'] }}" min="0" max="99">
+                                    <div class="qty-stepper" data-qty>
+                                        <button class="qty-stepper__btn" type="button" data-qty-step="-1" aria-label="Decrease quantity for {{ $line['product']->name }}">−</button>
+                                        <input class="input" type="number" id="qty-{{ $loop->index }}" name="quantity" value="{{ $line['qty'] }}" min="1" max="{{ $line['max_qty'] }}" inputmode="numeric">
+                                        <button class="qty-stepper__btn" type="button" data-qty-step="1" aria-label="Increase quantity for {{ $line['product']->name }}">+</button>
+                                    </div>
                                     <button class="btn btn--outline btn--sm" type="submit">Update</button>
+                                    @if ($line['max_qty'] < 99)
+                                        <span class="cart-line__limit">Only {{ $line['max_qty'] }} available</span>
+                                    @endif
                                 </form>
 
                                 <div class="cart-line__total">
@@ -96,6 +103,7 @@
                         <dl class="summary-list">
                             <div><dt>Subtotal</dt><dd>₹{{ number_format($subtotal, 2) }}</dd></div>
                             <div><dt>Delivery</dt><dd>{{ $deliveryFee > 0 ? '₹'.number_format($deliveryFee, 2) : 'Free' }}</dd></div>
+                            <div><dt>Items</dt><dd>{{ array_sum(array_column($lines, 'qty')) }}</dd></div>
                             <div class="summary-list__total"><dt>Total</dt><dd>₹{{ number_format($subtotal + $deliveryFee, 2) }}</dd></div>
                         </dl>
                         <a class="btn btn--gold btn--block" href="{{ route('checkout.index') }}">Proceed to Checkout</a>
@@ -106,3 +114,23 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        // Quantity steppers: stay between 1 and the stock limit.
+        document.querySelectorAll('[data-qty]').forEach(function (stepper) {
+            const input = stepper.querySelector('input');
+            if (!input) return;
+
+            stepper.querySelectorAll('[data-qty-step]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const step = parseInt(button.dataset.qtyStep, 10) || 0;
+                    const min = parseInt(input.min, 10) || 1;
+                    const max = parseInt(input.max, 10) || 99;
+                    const next = Math.min(max, Math.max(min, (parseInt(input.value, 10) || min) + step));
+                    input.value = next;
+                });
+            });
+        });
+    </script>
+@endpush

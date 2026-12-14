@@ -19,9 +19,10 @@ class Cart
         return (array) session(self::SESSION_KEY, []);
     }
 
+    /** Only quantities that can still be ordered are counted. */
     public function count(): int
     {
-        return (int) array_sum(array_map(fn ($row) => (int) ($row['qty'] ?? 0), $this->raw()));
+        return (int) array_sum(array_column($this->lines(), 'qty'));
     }
 
     public function isEmpty(): bool
@@ -29,20 +30,36 @@ class Cart
         return $this->count() === 0;
     }
 
-    public function add(int $productId, ?string $size, int $quantity = 1): void
+    public function add(CompanyProduct $product, ?string $size, int $quantity = 1): void
     {
         $size = $size !== null && $size !== '' ? $size : null;
-        $key = $this->key($productId, $size);
+        $key = $this->key($product->id, $size);
         $cart = $this->raw();
-        $max = (int) config('shop.max_quantity', 99);
+        $max = $this->maxQuantity($product);
+
+        if ($max < 1) {
+            return;
+        }
 
         $cart[$key] = [
-            'product_id' => $productId,
+            'product_id' => $product->id,
             'size' => $size,
             'qty' => min($max, max(1, (int) ($cart[$key]['qty'] ?? 0) + $quantity)),
         ];
 
         session([self::SESSION_KEY => $cart]);
+    }
+
+    /** The most pieces a customer may order: the shop limit or the stock left. */
+    public function maxQuantity(CompanyProduct $product): int
+    {
+        $max = (int) config('shop.max_quantity', 99);
+
+        if ($product->tracksStock()) {
+            $max = min($max, max(0, (int) $product->stock_quantity));
+        }
+
+        return $max;
     }
 
     public function update(string $key, int $quantity): void
@@ -53,10 +70,13 @@ class Cart
             return;
         }
 
-        if ($quantity < 1) {
+        $product = CompanyProduct::find($cart[$key]['product_id'] ?? 0);
+        $max = $product ? $this->maxQuantity($product) : 0;
+
+        if ($quantity < 1 || $max < 1) {
             unset($cart[$key]);
         } else {
-            $cart[$key]['qty'] = min((int) config('shop.max_quantity', 99), $quantity);
+            $cart[$key]['qty'] = min($max, $quantity);
         }
 
         session([self::SESSION_KEY => $cart]);
@@ -82,7 +102,7 @@ class Cart
     /**
      * Cart lines with the live product record and the current server price.
      *
-     * @return array<int, array{key: string, product: CompanyProduct, size: string|null, qty: int, unit_price: float, line_total: float}>
+     * @return array<int, array{key: string, product: CompanyProduct, size: string|null, qty: int, max_qty: int, unit_price: float, line_total: float}>
      */
     public function lines(): array
     {
@@ -93,7 +113,6 @@ class Cart
         }
 
         $products = CompanyProduct::query()
-            ->active()
             ->whereIn('id', array_values(array_unique(array_column($cart, 'product_id'))))
             ->get()
             ->keyBy('id');
@@ -103,11 +122,14 @@ class Cart
         foreach ($cart as $key => $row) {
             $product = $products->get($row['product_id'] ?? 0);
 
-            if (! $product || ! $product->hasPrice()) {
+            // A product that was removed, hidden, made unavailable, lost its
+            // price or sold out is quietly left out of the cart.
+            if (! $product || ! $product->canBeOrdered()) {
                 continue;
             }
 
-            $qty = min((int) config('shop.max_quantity', 99), max(1, (int) ($row['qty'] ?? 1)));
+            $max = $this->maxQuantity($product);
+            $qty = min($max, max(1, (int) ($row['qty'] ?? 1)));
             $unit = (float) $product->price;
 
             $lines[] = [
@@ -115,6 +137,7 @@ class Cart
                 'product' => $product,
                 'size' => $row['size'] ?? null,
                 'qty' => $qty,
+                'max_qty' => $max,
                 'unit_price' => $unit,
                 'line_total' => round($unit * $qty, 2),
             ];

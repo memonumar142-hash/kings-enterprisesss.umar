@@ -162,19 +162,7 @@
 
                 <div class="fuel-products fuel-products--related">
                     @foreach ($related as $item)
-                        <article class="fuel-product">
-                            <a class="fuel-product__media" href="{{ route('fuel.product', [$company['slug'], $item]) }}" tabindex="-1" aria-hidden="true">
-                                @if ($item->image_path)
-                                    <img src="{{ $item->imageUrl() }}" alt="{{ $item->name }}" loading="lazy">
-                                @else
-                                    <span class="fuel-product__placeholder">KE</span>
-                                @endif
-                            </a>
-                            <div class="fuel-product__body">
-                                <span class="fuel-product__category">{{ $item->categoryLabel() }}</span>
-                                <h3><a href="{{ route('fuel.product', [$company['slug'], $item]) }}">{{ $item->name }}</a></h3>
-                            </div>
-                        </article>
+                        @include('partials.fuel-product-card', ['product' => $item, 'company' => $company])
                     @endforeach
                 </div>
             </div>

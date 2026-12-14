@@ -51,7 +51,14 @@ class CartController extends Controller
             return back()->with('cart_error', 'Choose one of the available sizes.');
         }
 
-        $cart->add($product->id, $size, (int) ($data['quantity'] ?? 1));
+        $quantity = (int) ($data['quantity'] ?? 1);
+        $max = $cart->maxQuantity($product);
+
+        if ($quantity > $max) {
+            return back()->with('cart_error', 'Only '.$max.' '.($max === 1 ? 'piece is' : 'pieces are').' available for '.$product->name.'.');
+        }
+
+        $cart->add($product, $size, $quantity);
 
         return redirect()
             ->route('cart.index')
@@ -61,7 +68,9 @@ class CartController extends Controller
     public function update(Request $request, string $key, Cart $cart): RedirectResponse
     {
         $data = $request->validate([
-            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ], [
+            'quantity.min' => 'Choose at least one piece. Use Remove to delete the item.',
         ]);
 
         $cart->update($key, (int) $data['quantity']);

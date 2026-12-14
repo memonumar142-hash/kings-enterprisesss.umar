@@ -412,3 +412,97 @@
         align-items: stretch;
     }
 }
+
+/* ---------- Product card purchase controls ---------- */
+.fuel-product__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.fuel-product__price {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: var(--navy);
+}
+
+.fuel-product__badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8a2a20;
+}
+
+.fuel-product__stock {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--gold-ink);
+}
+
+.fuel-product__body .fuel-product__foot + .link-arrow {
+    margin-top: 14px;
+}
+
+/* ---------- Quantity stepper ---------- */
+.qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    background: var(--white);
+}
+
+.qty-stepper .input {
+    width: 58px;
+    border: 0;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.qty-stepper .input::-webkit-outer-spin-button,
+.qty-stepper .input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.qty-stepper__btn {
+    width: 34px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--navy);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.qty-stepper__btn:hover {
+    background: rgba(16, 28, 50, 0.05);
+}
+
+.cart-line__limit {
+    flex-basis: 100%;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+@media (max-width: 640px) {
+    .cart-line__qty {
+        flex-wrap: wrap;
+    }
+
+    .fuel-product__foot .btn,
+    .fuel-product__foot form {
+        width: 100%;
+    }
+
+    .fuel-product__foot .btn {
+        justify-content: center;
+    }
+}

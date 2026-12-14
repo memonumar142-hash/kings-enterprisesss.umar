@@ -2,6 +2,7 @@
     /** One product card in a company catalogue. */
     $company = $company ?? null;
     $route = $company ? route('fuel.product', [$company['slug'], $product]) : '#';
+    $companyName = $company['name'] ?? ($product->companyDetails()['name'] ?? null);
 @endphp
 
 <article class="fuel-product">
@@ -14,7 +15,7 @@
     </a>
     <div class="fuel-product__body">
         <span class="fuel-product__category">
-            {{ $product->categoryLabel() }}
+            @if ($companyName){{ $companyName }} · @endif{{ $product->categoryLabel() }}
             @if ($product->is_featured)
                 · Featured
             @endif
@@ -30,6 +31,32 @@
                 @endforeach
             </ul>
         @endif
+
+        @if ($product->hasPrice())
+            <div class="fuel-product__foot">
+                <span class="fuel-product__price">{{ $product->formattedPrice() }}</span>
+
+                @if ($product->canBeOrdered())
+                    @if (! empty($product->sizes))
+                        <a class="btn btn--gold btn--sm" href="{{ $route }}">Choose size</a>
+                    @else
+                        <form method="POST" action="{{ route('cart.add') }}">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button class="btn btn--gold btn--sm" type="submit">Add to Cart</button>
+                        </form>
+                    @endif
+                @else
+                    <span class="fuel-product__badge">{{ $product->is_available ? 'Out of stock' : 'Unavailable' }}</span>
+                @endif
+            </div>
+
+            @if ($product->canBeOrdered() && $product->tracksStock() && $product->isLowStock())
+                <span class="fuel-product__stock">Only {{ $product->stock_quantity }} left</span>
+            @endif
+        @endif
+
         <a class="link-arrow" href="{{ $route }}">
             View details
             <x-icon name="arrow-right" />

@@ -9,29 +9,35 @@
     $unreadNotifications = \App\Models\AppNotification::unreadCountForAdmins();
     $newShopOrders = \App\Models\ShopOrder::where('status', 'confirmed')->count();
     $navItems = [
+        ['section' => 'Main'],
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
-        ['label' => 'My Account', 'route' => 'admin.profile.edit', 'icon' => 'settings'],
+        ['label' => 'Orders', 'route' => 'admin.shop-orders.index', 'icon' => 'folder', 'count' => $newShopOrders],
+        ['label' => 'Products', 'route' => 'admin.company-products.index', 'icon' => 'grid'],
+        ['label' => 'Inventory', 'route' => 'admin.fabrics.index', 'icon' => 'setup', 'count' => $lowStock],
+        ['label' => 'Customers', 'route' => 'admin.customers.index', 'icon' => 'users'],
+        ['label' => 'Payments', 'route' => 'admin.shop-payments.index', 'icon' => 'folder'],
+        ['label' => 'Enquiries', 'route' => 'admin.enquiries.index', 'icon' => 'message', 'count' => $newEnquiryCount],
+        ['label' => 'Reports', 'route' => 'admin.reports.index', 'icon' => 'dashboard'],
+        ['label' => 'Settings', 'route' => 'admin.content.edit', 'icon' => 'settings'],
+
+        ['section' => 'Operations'],
+        ['label' => 'Tailoring Orders', 'route' => 'admin.orders.index', 'icon' => 'folder', 'count' => $activeOrders],
         ['label' => 'Appointments', 'route' => 'admin.appointments.index', 'icon' => 'calendar', 'count' => $pendingCount],
-        ['label' => 'Shop Orders', 'route' => 'admin.shop-orders.index', 'icon' => 'folder', 'count' => $newShopOrders],
-        ['label' => 'Orders', 'route' => 'admin.orders.index', 'icon' => 'folder', 'count' => $activeOrders],
         ['label' => 'Measurements', 'route' => 'admin.measurements.index', 'icon' => 'ruler'],
         ['label' => 'Institutions', 'route' => 'admin.institutions.index', 'icon' => 'school'],
-        ['label' => 'Customers', 'route' => 'admin.customers.index', 'icon' => 'users'],
-        ['label' => 'Bulk Enquiries', 'route' => 'admin.enquiries.index', 'icon' => 'message', 'count' => $newEnquiryCount],
         ['label' => 'Quotations', 'route' => 'admin.quotations.index', 'icon' => 'grid', 'count' => $pendingQuotes],
         ['label' => 'Invoices', 'route' => 'admin.invoices.index', 'icon' => 'folder', 'count' => $unpaidInvoices],
-        ['label' => 'Fabrics', 'route' => 'admin.fabrics.index', 'icon' => 'setup', 'count' => $lowStock],
+        ['label' => 'Calendar', 'route' => 'admin.calendar.index', 'icon' => 'clock'],
         ['label' => 'Feedback', 'route' => 'admin.feedback.index', 'icon' => 'sparkle'],
         ['label' => 'Contact Messages', 'route' => 'admin.messages.index', 'icon' => 'mail', 'count' => $newMessageCount],
-        ['label' => 'Calendar', 'route' => 'admin.calendar.index', 'icon' => 'clock'],
-        ['label' => 'Reports', 'route' => 'admin.reports.index', 'icon' => 'dashboard'],
         ['label' => 'Notifications', 'route' => 'admin.notifications.index', 'icon' => 'info', 'count' => $unreadNotifications],
         ['label' => 'Audit Log', 'route' => 'admin.audit.index', 'icon' => 'shield'],
-        ['label' => 'Petrol Pump Uniforms', 'route' => 'admin.company-products.index', 'icon' => 'corporate'],
+
+        ['section' => 'Website'],
         ['label' => 'Services', 'route' => 'admin.services.index', 'icon' => 'scissors'],
         ['label' => 'Gallery', 'route' => 'admin.gallery.index', 'icon' => 'image'],
         ['label' => 'Availability', 'route' => 'admin.availability.index', 'icon' => 'calendar'],
-        ['label' => 'Website Content', 'route' => 'admin.content.edit', 'icon' => 'settings'],
+        ['label' => 'My Account', 'route' => 'admin.profile.edit', 'icon' => 'settings'],
     ];
 @endphp
 
@@ -48,6 +54,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}">
 </head>
 <body>
     <div class="admin-shell">
@@ -61,15 +68,18 @@
             </a>
 
             <nav class="admin-nav" aria-label="Admin navigation">
-                <span class="admin-nav__label">Manage</span>
                 @foreach ($navItems as $item)
-                    <a href="{{ route($item['route']) }}" @class(['is-active' => request()->routeIs($item['route']) || request()->routeIs(str_replace('.index', '.*', $item['route']))])>
-                        <x-icon :name="$item['icon']" />
-                        {{ $item['label'] }}
-                        @if (! empty($item['count']))
-                            <span class="count">{{ $item['count'] }}</span>
-                        @endif
-                    </a>
+                    @if (! empty($item['section']))
+                        <span class="admin-nav__label">{{ $item['section'] }}</span>
+                    @else
+                        <a href="{{ route($item['route']) }}" @class(['is-active' => request()->routeIs($item['route']) || request()->routeIs(str_replace('.index', '.*', $item['route']))])>
+                            <x-icon :name="$item['icon']" />
+                            {{ $item['label'] }}
+                            @if (! empty($item['count']))
+                                <span class="count">{{ $item['count'] }}</span>
+                            @endif
+                        </a>
+                    @endif
                 @endforeach
             </nav>
 

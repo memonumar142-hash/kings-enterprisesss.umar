@@ -51,6 +51,7 @@ use App\Http\Controllers\ShopOrderController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrackOrderController;
 use App\Http\Controllers\Admin\ShopOrderController as AdminShopOrderController;
+use App\Http\Controllers\Admin\ShopPaymentController as AdminShopPaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -261,6 +262,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('institutions/{institution}/edit', [AdminInstitutionController::class, 'edit'])->name('institutions.edit');
         Route::put('institutions/{institution}', [AdminInstitutionController::class, 'update'])->name('institutions.update');
         Route::delete('institutions/{institution}', [AdminInstitutionController::class, 'destroy'])->name('institutions.destroy');
+
+        Route::get('payments', [AdminShopPaymentController::class, 'index'])->name('shop-payments.index');
 
         Route::get('shop-orders', [AdminShopOrderController::class, 'index'])->name('shop-orders.index');
         Route::get('shop-orders/{shopOrder}', [AdminShopOrderController::class, 'show'])->name('shop-orders.show');

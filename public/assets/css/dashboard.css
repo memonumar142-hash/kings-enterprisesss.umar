@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Kings Enterprises — Admin dashboard extras
+   ========================================================================== */
+
+.stats-grid--tight {
+    margin-top: -8px;
+}
+
+.stats-grid--tight .stat-card strong {
+    font-size: 26px;
+}
+
+.section-label {
+    margin: 34px 0 14px;
+    font-family: var(--serif, Georgia, serif);
+    font-size: 1.5rem;
+    color: var(--navy, #101c32);
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 22px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--white, #fff);
+    border: 1px solid var(--line, #e3dfd4);
+    border-radius: 8px;
+    color: var(--navy, #101c32);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-action svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gold-ink, #8f6d2f);
+    flex: none;
+}
+
+.quick-action:hover {
+    border-color: var(--gold, #c9a45c);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 28, 50, 0.08);
+}
+
+.sales-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    height: 250px;
+    padding: 12px 4px 0;
+}
+
+.sales-chart__col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sales-chart__value {
+    font-size: 11px;
+    color: var(--muted, #5d6675);
+    white-space: nowrap;
+}
+
+.sales-chart__bar {
+    width: 100%;
+    max-width: 70px;
+    background: linear-gradient(180deg, #dfc28e 0%, #c9a45c 55%, #8f6d2f 100%);
+    border-radius: 5px 5px 0 0;
+    min-height: 3px;
+    transition: opacity 0.2s ease;
+}
+
+.sales-chart__col:hover .sales-chart__bar {
+    opacity: 0.82;
+}
+
+.sales-chart__label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted, #5d6675);
+}
+
+@media (max-width: 1100px) {
+    .quick-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-chart {
+        gap: 6px;
+        height: 200px;
+    }
+
+    .sales-chart__value {
+        display: none;
+    }
+}

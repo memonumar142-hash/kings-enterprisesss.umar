@@ -13,6 +13,7 @@ use App\Models\Fabric;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Quotation;
+use App\Models\ShopOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,6 +41,15 @@ class DashboardController extends Controller
             'products_hpcl' => CompanyProduct::forCompany('hpcl')->count(),
             'products_bpcl' => CompanyProduct::forCompany('bpcl')->count(),
             'products_indianoil' => CompanyProduct::forCompany('indianoil')->count(),
+            'products_mngl' => CompanyProduct::forCompany('mngl')->count(),
+
+            // Online shop figures. All values come from the database.
+            'shop_total_orders' => ShopOrder::count(),
+            'shop_sales' => round((float) ShopOrder::where('status', '!=', 'cancelled')->sum('total'), 2),
+            'shop_pending' => ShopOrder::where('status', 'confirmed')->count(),
+            'shop_processing' => ShopOrder::whereIn('status', ['processing', 'packed', 'shipped'])->count(),
+            'shop_delivered' => ShopOrder::where('status', 'delivered')->count(),
+            'shop_pending_payments' => ShopOrder::where('payment_status', 'pending')->where('status', '!=', 'cancelled')->count(),
         ];
 
         $recentProducts = CompanyProduct::query()
@@ -47,6 +57,32 @@ class DashboardController extends Controller
             ->latest('id')
             ->limit(5)
             ->get();
+
+        $recentShopOrders = ShopOrder::query()
+            ->withCount('items')
+            ->latest('id')
+            ->limit(6)
+            ->get();
+
+        // Sales for the last seven days, grouped by the day the order was placed.
+        $salesByDay = ShopOrder::query()
+            ->where('status', '!=', 'cancelled')
+            ->where('placed_at', '>=', now()->subDays(6)->startOfDay())
+            ->get()
+            ->groupBy(fn (ShopOrder $order) => $order->placed_at?->format('Y-m-d'))
+            ->map(fn ($orders) => round((float) $orders->sum('total'), 2));
+
+        $salesChart = collect(range(6, 0))->map(function (int $daysAgo) use ($salesByDay) {
+            $date = now()->subDays($daysAgo);
+
+            return [
+                'date' => $date->format('Y-m-d'),
+                'label' => $date->format('D'),
+                'value' => (float) ($salesByDay[$date->format('Y-m-d')] ?? 0),
+            ];
+        })->all();
+
+        $salesChartMax = max(collect($salesChart)->max('value') ?? 0, 1);
 
         $pipeline = Order::query()
             ->selectRaw('status, count(*) as total')
@@ -81,7 +117,8 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'stats', 'pipeline', 'latestAppointments', 'latestEnquiries', 'latestOrders',
-            'upcoming', 'lowStock', 'activities', 'term', 'searchResults', 'recentProducts'
+            'upcoming', 'lowStock', 'activities', 'term', 'searchResults', 'recentProducts',
+            'recentShopOrders', 'salesChart', 'salesChartMax'
         ));
     }
 }

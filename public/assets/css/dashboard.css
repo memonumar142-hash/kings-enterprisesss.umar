@@ -117,3 +117,8 @@
         display: none;
     }
 }
+
+/* Inventory quick stock forms */
+.stock-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stock-form .input--sm { width: 74px; min-height: 34px; padding: 4px 8px; }
+.check--compact { font-size: 11.5px; gap: 4px; white-space: nowrap; }

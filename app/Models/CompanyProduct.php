@@ -11,7 +11,8 @@ class CompanyProduct extends Model
     protected $fillable = [
         'company', 'name', 'category', 'collection', 'short_description',
         'description', 'specifications', 'sizes', 'colours', 'fabric', 'price',
-        'image_path', 'sort_order', 'is_active', 'is_featured',
+        'image_path', 'sort_order', 'is_active', 'is_available', 'is_featured',
+        'stock_quantity', 'low_stock_threshold',
     ];
 
     protected function casts(): array
@@ -21,7 +22,10 @@ class CompanyProduct extends Model
             'colours' => 'array',
             'specifications' => 'array',
             'price' => 'decimal:2',
+            'stock_quantity' => 'integer',
+            'low_stock_threshold' => 'integer',
             'is_active' => 'boolean',
+            'is_available' => 'boolean',
             'is_featured' => 'boolean',
         ];
     }
@@ -56,6 +60,24 @@ class CompanyProduct extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where('is_available', true);
+    }
+
+    /** Products with a tracked quantity at or below their warning level. */
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereNotNull('stock_quantity')
+            ->where('stock_quantity', '>', 0)
+            ->whereColumn('stock_quantity', '<=', 'low_stock_threshold');
+    }
+
+    public function scopeOutOfStock(Builder $query): Builder
+    {
+        return $query->whereNotNull('stock_quantity')->where('stock_quantity', 0);
     }
 
     public function scopeForCompany(Builder $query, string $company): Builder
@@ -98,6 +120,44 @@ class CompanyProduct extends Model
     public function hasPrice(): bool
     {
         return $this->price !== null && (float) $this->price > 0;
+    }
+
+    /** A null quantity means the item is made to order and stock is not tracked. */
+    public function tracksStock(): bool
+    {
+        return $this->stock_quantity !== null;
+    }
+
+    public function inStock(): bool
+    {
+        return ! $this->tracksStock() || $this->stock_quantity > 0;
+    }
+
+    public function isOutOfStock(): bool
+    {
+        return $this->tracksStock() && $this->stock_quantity <= 0;
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->tracksStock()
+            && $this->stock_quantity > 0
+            && $this->stock_quantity <= (int) ($this->low_stock_threshold ?? 5);
+    }
+
+    public function stockLabel(): string
+    {
+        if (! $this->tracksStock()) {
+            return 'Made to order';
+        }
+
+        return $this->stock_quantity.' in stock';
+    }
+
+    /** The website can sell the item only when it is published, available and in stock. */
+    public function canBeOrdered(): bool
+    {
+        return $this->is_active && $this->is_available && $this->hasPrice() && $this->inStock();
     }
 
     public function formattedPrice(): string

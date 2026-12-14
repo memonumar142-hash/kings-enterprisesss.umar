@@ -215,6 +215,13 @@
                 <span>Outstanding invoices · {{ money_inr($stats['outstanding_amount']) }}</span>
             </span>
         </a>
+        <a class="mini-stat" href="{{ route('admin.inventory.index', ['stock' => 'low']) }}">
+            <x-icon name="grid" />
+            <span>
+                <strong>{{ $stats['products_low_stock'] }}</strong>
+                <span>Low-stock products · {{ $stats['products_out_of_stock'] }} out of stock</span>
+            </span>
+        </a>
         <a class="mini-stat" href="{{ route('admin.fabrics.index', ['low' => 1]) }}">
             <x-icon name="setup" />
             <span>

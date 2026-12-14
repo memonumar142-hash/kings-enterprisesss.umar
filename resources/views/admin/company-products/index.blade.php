@@ -86,8 +86,8 @@
                             <th>Product</th>
                             <th>Collection</th>
                             <th>Category</th>
+                            <th>Stock</th>
                             <th>Sizes</th>
-                            <th>Colours</th>
                             <th>Status</th>
                             <th></th>
                         </tr>
@@ -118,12 +118,25 @@
                                 </td>
                                 <td>{{ $companies[$product->company]['name'] ?? strtoupper($product->company) }}</td>
                                 <td>{{ $product->categoryLabel() }}</td>
+                                <td class="nowrap">
+                                    @if (! $product->tracksStock())
+                                        <span class="badge badge--quoted">Made to order</span>
+                                    @elseif ($product->isOutOfStock())
+                                        <span class="badge badge--rejected">Out of stock</span>
+                                    @elseif ($product->isLowStock())
+                                        <span class="badge badge--pending">{{ $product->stock_quantity }} · low</span>
+                                    @else
+                                        <span class="badge badge--completed">{{ $product->stock_quantity }} in stock</span>
+                                    @endif
+                                </td>
                                 <td>{{ $product->sizes ? implode(', ', $product->sizes) : '—' }}</td>
-                                <td>{{ $product->colours ? implode(', ', $product->colours) : '—' }}</td>
                                 <td>
                                     <span class="badge {{ $product->is_active ? 'badge--completed' : 'badge--rejected' }}">
-                                        {{ $product->is_active ? 'Published' : 'Hidden' }}
+                                        {{ $product->is_active ? 'Published' : 'Unpublished' }}
                                     </span>
+                                    @unless ($product->is_available)
+                                        <span class="badge badge--rejected">Unavailable</span>
+                                    @endunless
                                 </td>
                                 <td class="nowrap">
                                     <div class="row-actions">

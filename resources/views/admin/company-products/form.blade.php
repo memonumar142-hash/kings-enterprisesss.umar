@@ -20,19 +20,12 @@
         <a class="btn btn--outline" href="{{ route('admin.company-products.index', ['company' => $selectedCompany]) }}">Back to products</a>
     </div>
 
-    <form method="POST" action="{{ $action }}" enctype="multipart/form-data">
-        @csrf
-        @if ($isEdit)
-            @method('PUT')
-        @endif
-
+    @if ($photos)
         <div class="card">
             <div class="card__head">
-                <h2>Photos</h2>
-                <span class="hint">The first photo becomes the cover photo.</span>
+                <h2>Current photos</h2>
+                <span class="hint">The cover photo appears first on the website.</span>
             </div>
-
-            @if ($photos)
                 <div class="photo-grid">
                     @if ($product->image_path)
                         <div class="photo-grid__item">
@@ -57,7 +50,20 @@
                         </div>
                     @endforeach
                 </div>
-            @endif
+        </div>
+    @endif
+
+    <form method="POST" action="{{ $action }}" enctype="multipart/form-data">
+        @csrf
+        @if ($isEdit)
+            @method('PUT')
+        @endif
+
+        <div class="card">
+            <div class="card__head">
+                <h2>Photos</h2>
+                <span class="hint">The first new photo becomes the cover when the product has none.</span>
+            </div>
 
             <div class="upload-box @error('images') has-error @enderror @error('images.*') has-error @enderror" data-upload-box>
                 <input class="visually-hidden" type="file" id="images" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple data-upload-input>
@@ -174,7 +180,30 @@
 
         <div class="card">
             <div class="card__head">
-                <h2>Display</h2>
+                <h2>Stock</h2>
+                <span class="hint">Leave the quantity empty when the item is made to order.</span>
+            </div>
+
+            <div class="admin-form-grid">
+                <div class="field @error('stock_quantity') has-error @enderror">
+                    <label for="stock_quantity">Stock quantity</label>
+                    <input class="input" type="number" id="stock_quantity" name="stock_quantity" min="0" max="1000000" value="{{ old('stock_quantity', $product->stock_quantity) }}" placeholder="Empty means made to order">
+                    <span class="hint">0 shows out of stock. A number counts the pieces ready to sell.</span>
+                    @error('stock_quantity') <span class="error-text">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="field @error('low_stock_threshold') has-error @enderror">
+                    <label for="low_stock_threshold">Low-stock warning level</label>
+                    <input class="input" type="number" id="low_stock_threshold" name="low_stock_threshold" min="0" max="100000" value="{{ old('low_stock_threshold', $product->low_stock_threshold ?? 5) }}">
+                    <span class="hint">The dashboard warns you when the stock reaches this number.</span>
+                    @error('low_stock_threshold') <span class="error-text">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card__head">
+                <h2>Publishing and availability</h2>
             </div>
 
             <div class="admin-form-grid">
@@ -187,7 +216,12 @@
                     <label>Visibility</label>
                     <label class="check">
                         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active ?? true))>
-                        <span>Show this product on the website</span>
+                        <span>Publish this product on the website</span>
+                    </label>
+                    <label class="check" style="margin-top:10px">
+                        <input type="hidden" name="is_available" value="0">
+                        <input type="checkbox" name="is_available" value="1" @checked(old('is_available', $product->is_available ?? true))>
+                        <span>Available for new orders</span>
                     </label>
                     <label class="check" style="margin-top:10px">
                         <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured ?? false))>

@@ -42,6 +42,8 @@ class DashboardController extends Controller
             'products_bpcl' => CompanyProduct::forCompany('bpcl')->count(),
             'products_indianoil' => CompanyProduct::forCompany('indianoil')->count(),
             'products_mngl' => CompanyProduct::forCompany('mngl')->count(),
+            'products_low_stock' => CompanyProduct::lowStock()->count(),
+            'products_out_of_stock' => CompanyProduct::outOfStock()->count(),
 
             // Online shop figures. All values come from the database.
             'shop_total_orders' => ShopOrder::count(),

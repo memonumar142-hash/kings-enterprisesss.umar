@@ -286,6 +286,133 @@ class AdminProductManagementTest extends TestCase
         $this->assertFileDoesNotExist($path);
     }
 
+    public function test_admin_can_set_stock_warnings_and_availability(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.company-products.store'), [
+            'company' => 'hpcl',
+            'name' => 'HPCL Stock Shirt',
+            'category' => 'shirt',
+            'price' => 499,
+            'stock_quantity' => 2,
+            'low_stock_threshold' => 5,
+            'is_active' => 1,
+            'is_available' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $product = CompanyProduct::firstOrFail();
+
+        $this->assertSame(2, $product->stock_quantity);
+        $this->assertSame(5, $product->low_stock_threshold);
+        $this->assertTrue($product->is_available);
+        $this->assertTrue($product->isLowStock());
+        $this->assertSame(1, CompanyProduct::lowStock()->count());
+
+        $this->actingAs($admin)
+            ->get(route('admin.inventory.index'))
+            ->assertOk()
+            ->assertSee('Product inventory')
+            ->assertSee('HPCL Stock Shirt')
+            ->assertSee('Low stock');
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low-stock products');
+
+        // Change the quantity and the warning level from the inventory page.
+        $this->actingAs($admin)
+            ->patch(route('admin.inventory.stock', $product), [
+                'stock_quantity' => 50,
+                'low_stock_threshold' => 10,
+                'is_available' => 1,
+            ])
+            ->assertRedirect();
+
+        $product->refresh();
+        $this->assertSame(50, $product->stock_quantity);
+        $this->assertFalse($product->isLowStock());
+
+        // Marking the product unavailable stops online orders.
+        $this->actingAs($admin)
+            ->patch(route('admin.inventory.stock', $product), [
+                'stock_quantity' => 50,
+                'low_stock_threshold' => 10,
+            ])
+            ->assertRedirect();
+
+        $this->assertFalse($product->fresh()->is_available);
+
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 1])
+            ->assertSessionHas('cart_error');
+    }
+
+    public function test_out_of_stock_products_cannot_be_ordered(): void
+    {
+        $admin = $this->admin();
+        $product = CompanyProduct::create([
+            'company' => 'bpcl',
+            'name' => 'Empty Stock Shirt',
+            'category' => 'shirt',
+            'price' => 399,
+            'stock_quantity' => 0,
+            'is_active' => true,
+            'is_available' => true,
+        ]);
+
+        $this->assertTrue($product->isOutOfStock());
+        $this->assertFalse($product->canBeOrdered());
+
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 1])
+            ->assertSessionHas('cart_error');
+
+        $this->actingAs($admin)
+            ->get(route('admin.inventory.index', ['stock' => 'out']))
+            ->assertOk()
+            ->assertSee('Empty Stock Shirt')
+            ->assertSee('Out of stock');
+    }
+
+    public function test_unpublished_product_disappears_from_the_website(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.company-products.store'), [
+            'company' => 'mngl',
+            'name' => 'MNGL Winter Jacket',
+            'category' => 'jacket',
+            'collection' => 'winter',
+            'is_active' => 1,
+            'is_available' => 1,
+        ]);
+
+        $product = CompanyProduct::firstOrFail();
+        $this->get(route('fuel.product', ['mngl', $product]))->assertOk()->assertSee('MNGL Winter Jacket');
+
+        $this->actingAs($admin)
+            ->put(route('admin.company-products.update', $product), [
+                'company' => 'mngl',
+                'name' => 'MNGL Winter Jacket',
+                'category' => 'jacket',
+                'collection' => 'winter',
+                'is_available' => 1,
+            ])
+            ->assertRedirect();
+
+        $this->get(route('fuel.product', ['mngl', $product]))->assertNotFound();
+        $this->get(route('admin.company-products.index', ['company' => 'mngl']))->assertSee('Unpublished');
+    }
+
+    public function test_guests_and_customers_cannot_open_the_inventory(): void
+    {
+        $this->get(route('admin.inventory.index'))->assertRedirect(route('admin.login'));
+
+        $this->actingAs(User::factory()->create(['is_admin' => false]))
+            ->get(route('admin.inventory.index'))
+            ->assertForbidden();
+    }
+
     public function test_dashboard_shows_product_totals_for_each_company(): void
     {
         CompanyProduct::create(['company' => 'hpcl', 'name' => 'A', 'is_active' => true]);

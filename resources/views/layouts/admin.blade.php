@@ -8,12 +8,13 @@
     $lowStock = \App\Models\Fabric::lowStock()->count();
     $unreadNotifications = \App\Models\AppNotification::unreadCountForAdmins();
     $newShopOrders = \App\Models\ShopOrder::where('status', 'placed')->count();
+    $lowStockProducts = \App\Models\CompanyProduct::lowStock()->count();
     $navItems = [
         ['section' => 'Main'],
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
         ['label' => 'Orders', 'route' => 'admin.shop-orders.index', 'icon' => 'folder', 'count' => $newShopOrders],
         ['label' => 'Products', 'route' => 'admin.company-products.index', 'icon' => 'grid'],
-        ['label' => 'Inventory', 'route' => 'admin.fabrics.index', 'icon' => 'setup', 'count' => $lowStock],
+        ['label' => 'Inventory', 'route' => 'admin.inventory.index', 'icon' => 'setup', 'count' => $lowStockProducts],
         ['label' => 'Customers', 'route' => 'admin.customers.index', 'icon' => 'users'],
         ['label' => 'Payments', 'route' => 'admin.shop-payments.index', 'icon' => 'folder'],
         ['label' => 'Enquiries', 'route' => 'admin.enquiries.index', 'icon' => 'message', 'count' => $newEnquiryCount],
@@ -23,6 +24,7 @@
         ['section' => 'Operations'],
         ['label' => 'Tailoring Orders', 'route' => 'admin.orders.index', 'icon' => 'folder', 'count' => $activeOrders],
         ['label' => 'Appointments', 'route' => 'admin.appointments.index', 'icon' => 'calendar', 'count' => $pendingCount],
+        ['label' => 'Fabric Stock', 'route' => 'admin.fabrics.index', 'icon' => 'setup', 'count' => $lowStock],
         ['label' => 'Measurements', 'route' => 'admin.measurements.index', 'icon' => 'ruler'],
         ['label' => 'Institutions', 'route' => 'admin.institutions.index', 'icon' => 'school'],
         ['label' => 'Quotations', 'route' => 'admin.quotations.index', 'icon' => 'grid', 'count' => $pendingQuotes],

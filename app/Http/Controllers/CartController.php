@@ -37,6 +37,14 @@ class CartController extends Controller
             return back()->with('cart_error', 'This product is enquiry-only. Send a quotation request instead.');
         }
 
+        if (! $product->is_available) {
+            return back()->with('cart_error', 'This product is not available for online orders. Send an enquiry instead.');
+        }
+
+        if (! $product->inStock()) {
+            return back()->with('cart_error', 'This product is out of stock. Send an enquiry and our team will help.');
+        }
+
         $size = $data['size'] ?? null;
 
         if (! empty($product->sizes) && ! in_array($size, $product->sizes, true)) {

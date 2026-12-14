@@ -97,7 +97,7 @@
                         <p class="small">Sizes for this product will be listed when the company confirms them.</p>
                     @endif
 
-                    @if ($product->hasPrice())
+                    @if ($product->canBeOrdered())
                         <form class="product-buy" method="POST" action="{{ route('cart.add') }}">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -128,6 +128,8 @@
                                 </button>
                             </div>
                         </form>
+                    @elseif ($product->hasPrice())
+                        <p class="small"><strong>Not available online right now.</strong> {{ $product->is_available ? 'This item is out of stock.' : 'This item is marked unavailable.' }} Send an enquiry and our team will help.</p>
                     @endif
 
                     <div class="btn-row mt-md">

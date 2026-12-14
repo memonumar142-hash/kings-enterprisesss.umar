@@ -63,6 +63,8 @@ class CompanyProductController extends Controller
             'product' => new CompanyProduct([
                 'company' => $company ?: array_key_first($companies),
                 'is_active' => true,
+                'is_available' => true,
+                'low_stock_threshold' => 5,
             ]),
             'companies' => $companies,
         ]);
@@ -187,6 +189,9 @@ class CompanyProductController extends Controller
             'specifications' => ['nullable', 'string', 'max:2000'],
             'fabric' => ['nullable', 'string', 'max:150'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'stock_quantity' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'is_available' => ['nullable', 'boolean'],
             'colours' => ['nullable', 'string', 'max:300'],
             'sizes' => ['nullable', 'array'],
             'sizes.*' => [Rule::in(config('fuel_companies.size_options'))],
@@ -211,7 +216,10 @@ class CompanyProductController extends Controller
             'sizes' => array_values(array_filter((array) $request->input('sizes', []))),
             'sort_order' => (int) $request->input('sort_order', 0),
             'is_active' => $request->boolean('is_active'),
+            'is_available' => $request->has('is_available') ? $request->boolean('is_available') : true,
             'is_featured' => $request->boolean('is_featured'),
+            'stock_quantity' => $request->filled('stock_quantity') ? (int) $request->input('stock_quantity') : null,
+            'low_stock_threshold' => $request->filled('low_stock_threshold') ? (int) $request->input('low_stock_threshold') : 5,
         ];
     }
 

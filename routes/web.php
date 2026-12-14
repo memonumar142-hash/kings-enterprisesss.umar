@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\FabricController as AdminFabricController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\InstitutionController as AdminInstitutionController;
+use App\Http\Controllers\Admin\InventoryController as AdminInventoryController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\MeasurementController as AdminMeasurementController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
@@ -313,6 +314,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('invoices/{invoice}/payment', [AdminInvoiceController::class, 'recordPayment'])->name('invoices.payment');
         Route::delete('invoices/{invoice}', [AdminInvoiceController::class, 'destroy'])->name('invoices.destroy');
         Route::get('invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])->name('invoices.pdf');
+
+        Route::get('inventory', [AdminInventoryController::class, 'index'])->name('inventory.index');
+        Route::patch('inventory/{companyProduct}', [AdminInventoryController::class, 'updateStock'])
+            ->name('inventory.stock');
 
         Route::get('fabrics', [AdminFabricController::class, 'index'])->name('fabrics.index');
         Route::get('fabrics/create', [AdminFabricController::class, 'create'])->name('fabrics.create');

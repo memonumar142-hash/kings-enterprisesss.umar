@@ -97,15 +97,54 @@
                         <p class="small">Sizes for this product will be listed when the company confirms them.</p>
                     @endif
 
+                    @if ($product->hasPrice())
+                        <form class="product-buy" method="POST" action="{{ route('cart.add') }}">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+
+                            <div class="product-buy__row">
+                                @if (! empty($product->sizes))
+                                    <div class="field">
+                                        <label for="size">Size</label>
+                                        <select class="select" id="size" name="size" required>
+                                            @foreach ($product->sizes as $size)
+                                                <option value="{{ $size }}">{{ $size }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
+                                <div class="field">
+                                    <label for="quantity">Quantity</label>
+                                    <input class="input" type="number" id="quantity" name="quantity" value="1" min="1" max="99" required>
+                                </div>
+                            </div>
+
+                            <div class="product-buy__foot">
+                                <span class="product-buy__price">₹{{ number_format((float) $product->price, 2) }}</span>
+                                <button class="btn btn--gold" type="submit">
+                                    <x-icon name="cart" />
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </form>
+                    @endif
+
                     <div class="btn-row mt-md">
-                        <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'service' => $company['slug']]) }}">Request a Quote</a>
+                        <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'service' => $company['slug']]) }}">Request a Quote</a>
                         <a class="btn btn--outline" href="{{ $site->whatsappUrl($whatsappMessage) }}" target="_blank" rel="noopener">
                             <x-icon name="whatsapp" />
                             Enquire on WhatsApp
                         </a>
                     </div>
 
-                    <p class="small mt-sm">No online prices are published. Our team confirms the amount after reviewing the quantity and requirement.</p>
+                    <p class="small mt-sm">
+                        @if ($product->hasPrice())
+                            Price is for the garment. Delivery is shown at checkout. Need a bulk quantity or a different fabric? Request a quotation.
+                        @else
+                            No online prices are published. Our team confirms the amount after reviewing the quantity and requirement.
+                        @endif
+                    </p>
                 </div>
             </div>
         </div>

@@ -1,0 +1,75 @@
+@extends('layouts.app')
+
+@section('title', 'Order Confirmed')
+@section('description', 'Your Kings Enterprises order has been received.')
+
+@section('content')
+    <section class="page-hero page-hero--slim">
+        <div class="container">
+            <h1>Order Confirmed</h1>
+            <p>Thank you. Your order has been received and saved.</p>
+        </div>
+    </section>
+
+    <section class="section section--white">
+        <div class="container container--narrow">
+            @if (session('shop_status'))
+                <div class="alert alert--success" role="status">
+                    <x-icon name="check" />
+                    <span>{{ session('shop_status') }}</span>
+                </div>
+            @endif
+
+            <div class="form-card">
+                <span class="eyebrow">Order {{ $order->reference }}</span>
+                <h2>We have your order, {{ $order->customer_name }}.</h2>
+                <p>Our team will review it and contact you if we need more detail. You can follow the progress on the tracking page at any time.</p>
+
+                <dl class="summary-list">
+                    <div><dt>Order number</dt><dd>{{ $order->reference }}</dd></div>
+                    <div><dt>Placed</dt><dd>{{ $order->placed_at?->format('j F Y, g:i A') }}</dd></div>
+                    <div><dt>Payment</dt><dd>{{ $order->paymentMethodLabel() }} · {{ $order->paymentStatusLabel() }}</dd></div>
+                    <div><dt>Status</dt><dd>{{ $order->statusLabel() }}</dd></div>
+                    <div class="summary-list__total"><dt>Total</dt><dd>₹{{ number_format((float) $order->total, 2) }}</dd></div>
+                </dl>
+
+                <h3>Items</h3>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Item</th><th>Company</th><th>Size</th><th>Qty</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($order->items as $item)
+                                <tr>
+                                    <td>{{ $item->name }}</td>
+                                    <td>{{ $item->companyName() }}</td>
+                                    <td>{{ $item->size ?: '—' }}</td>
+                                    <td>{{ $item->quantity }}</td>
+                                    <td>₹{{ number_format((float) $item->line_total, 2) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="mt-lg">Delivery address</h3>
+                <p>
+                    {{ $order->address_line }}<br>
+                    {{ $order->city }}, {{ $order->state }} {{ $order->pincode }}<br>
+                    {{ $order->phone }} · {{ $order->email }}
+                </p>
+
+                <div class="btn-row mt-md">
+                    <a class="btn btn--gold" href="{{ route('track.show', $order) }}">Track Order</a>
+                    <a class="btn btn--outline" href="{{ route('fuel.index') }}">Continue Shopping</a>
+                </div>
+
+                <p class="small mt-md">
+                    If you need help, call <a href="{{ phone_tel($site->phonePrimary()) }}">{{ $site->phonePrimary() }}</a>
+                    or email <a href="mailto:{{ $site->email() }}">{{ $site->email() }}</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+@endsection

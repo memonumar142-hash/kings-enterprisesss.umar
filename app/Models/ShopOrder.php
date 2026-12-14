@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+class ShopOrder extends Model
+{
+    protected $fillable = [
+        'reference', 'user_id', 'customer_name', 'email', 'phone', 'address_line',
+        'city', 'state', 'pincode', 'instructions', 'subtotal', 'delivery_fee',
+        'total', 'payment_method', 'payment_status', 'status', 'tracking_number',
+        'courier_name', 'admin_notes', 'placed_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'subtotal' => 'decimal:2',
+            'delivery_fee' => 'decimal:2',
+            'total' => 'decimal:2',
+            'placed_at' => 'datetime',
+        ];
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(ShopOrderItem::class);
+    }
+
+    public function history(): HasMany
+    {
+        return $this->hasMany(ShopOrderStatusHistory::class)->latest('id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(ShopPayment::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return array<string, array{label: string}> */
+    public static function statuses(): array
+    {
+        return config('shop.statuses', []);
+    }
+
+    public static function statusKeys(): array
+    {
+        return array_keys(static::statuses());
+    }
+
+    public function statusLabel(): string
+    {
+        return static::statuses()[$this->status]['label'] ?? Str::headline($this->status);
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return config('shop.payment_methods.'.$this->payment_method)
+            ?? config('shop.online_methods.'.$this->payment_method.'.label')
+            ?? Str::headline($this->payment_method);
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return config('shop.payment_statuses.'.$this->payment_status) ?? Str::headline($this->payment_status);
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
+    }
+
+    /** The five forward steps. Cancelled orders leave the timeline. */
+    public static function progressSteps(): array
+    {
+        return array_values(array_diff(static::statusKeys(), ['cancelled']));
+    }
+
+    public function progressPercent(): int
+    {
+        $steps = static::progressSteps();
+        $index = array_search($this->status, $steps, true);
+
+        if ($index === false) {
+            return $this->isCancelled() ? 100 : 0;
+        }
+
+        return (int) round((($index + 1) / count($steps)) * 100);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%'.$term.'%';
+
+        return $query->where(function (Builder $q) use ($like) {
+            $q->where('reference', 'like', $like)
+                ->orWhere('customer_name', 'like', $like)
+                ->orWhere('phone', 'like', $like)
+                ->orWhere('email', 'like', $like);
+        });
+    }
+
+    /** True when a browser may see this order: owner, session visitor or admin. */
+    public function isVisibleTo(?User $user, array $sessionReferences = []): bool
+    {
+        if ($user && ($user->is_admin || $this->user_id === $user->id)) {
+            return true;
+        }
+
+        return in_array($this->reference, $sessionReferences, true);
+    }
+
+    public static function generateReference(): string
+    {
+        do {
+            $reference = 'KE-SHP-'.now()->format('Y').'-'.Str::upper(Str::random(6));
+        } while (static::where('reference', $reference)->exists());
+
+        return $reference;
+    }
+}

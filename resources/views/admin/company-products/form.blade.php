@@ -135,6 +135,13 @@
                     @error('fabric') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
+                <div class="field @error('price') has-error @enderror">
+                    <label for="price">Online price (₹)</label>
+                    <input class="input" type="number" step="0.01" min="0" max="9999999" id="price" name="price" value="{{ old('price', $product->price) }}" placeholder="Leave empty for enquiry only">
+                    <span class="hint">Set a price to sell this product online. An empty price keeps it enquiry-only.</span>
+                    @error('price') <span class="error-text">{{ $message }}</span> @enderror
+                </div>
+
                 <div class="field @error('colours') has-error @enderror">
                     <label for="colours">Colours</label>
                     <input class="input" type="text" id="colours" name="colours" value="{{ old('colours', implode(', ', $product->colours ?? [])) }}" maxlength="300" placeholder="Navy, White, Orange">

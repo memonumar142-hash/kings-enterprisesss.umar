@@ -36,6 +36,8 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\CompanyProductController as AdminCompanyProductController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FuelCompanyController;
@@ -45,7 +47,10 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PublicDocumentController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ShopOrderController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TrackOrderController;
+use App\Http\Controllers\Admin\ShopOrderController as AdminShopOrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -102,6 +107,36 @@ Route::get('/bulk-quotation/confirmation/{reference}', [EnquiryController::class
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])
     ->middleware('throttle:10,1')->name('contact.store');
+
+/*
+|--------------------------------------------------------------------------
+| Shop: cart, checkout and customer orders
+|--------------------------------------------------------------------------
+| Only products with a price set by the administrator can be bought. Every
+| other product keeps the enquiry workflow.
+*/
+
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{key}', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware('throttle:10,1')->name('checkout.store');
+
+Route::get('/shop-orders', [ShopOrderController::class, 'index'])
+    ->middleware('auth')->name('shop-orders.index');
+Route::get('/shop-orders/{shopOrder}/confirmation', [ShopOrderController::class, 'confirmation'])
+    ->name('shop-orders.confirmation');
+Route::get('/shop-orders/{shopOrder}', [ShopOrderController::class, 'show'])
+    ->name('shop-orders.show');
+
+Route::get('/track-order', [TrackOrderController::class, 'index'])->name('track.index');
+Route::post('/track-order', [TrackOrderController::class, 'lookup'])
+    ->middleware('throttle:10,1')->name('track.lookup');
+Route::get('/track-order/{shopOrder}', [TrackOrderController::class, 'show'])->name('track.show');
 
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('legal.privacy');
 Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('legal.terms');
@@ -226,6 +261,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('institutions/{institution}/edit', [AdminInstitutionController::class, 'edit'])->name('institutions.edit');
         Route::put('institutions/{institution}', [AdminInstitutionController::class, 'update'])->name('institutions.update');
         Route::delete('institutions/{institution}', [AdminInstitutionController::class, 'destroy'])->name('institutions.destroy');
+
+        Route::get('shop-orders', [AdminShopOrderController::class, 'index'])->name('shop-orders.index');
+        Route::get('shop-orders/{shopOrder}', [AdminShopOrderController::class, 'show'])->name('shop-orders.show');
+        Route::patch('shop-orders/{shopOrder}/status', [AdminShopOrderController::class, 'updateStatus'])
+            ->name('shop-orders.status');
+        Route::patch('shop-orders/{shopOrder}/payment', [AdminShopOrderController::class, 'updatePayment'])
+            ->name('shop-orders.payment');
+        Route::patch('shop-orders/{shopOrder}/shipping', [AdminShopOrderController::class, 'updateShipping'])
+            ->name('shop-orders.shipping');
+        Route::patch('shop-orders/{shopOrder}/notes', [AdminShopOrderController::class, 'updateNotes'])
+            ->name('shop-orders.notes');
 
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('orders/create', [AdminOrderController::class, 'create'])->name('orders.create');

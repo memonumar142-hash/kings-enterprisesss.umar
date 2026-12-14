@@ -1,0 +1,414 @@
+/* ==========================================================================
+   Kings Enterprises — Shop (cart, checkout, orders)
+   ========================================================================== */
+
+.masthead__cart {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--white);
+    color: var(--navy);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.masthead__cart:hover {
+    border-color: var(--gold);
+    color: var(--gold-ink);
+}
+
+.masthead__cart svg {
+    width: 20px;
+    height: 20px;
+}
+
+.masthead__cart-count {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+}
+
+/* ---------- Cart ---------- */
+
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.cart-lines {
+    display: grid;
+    gap: 14px;
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: 96px 1fr auto auto;
+    gap: 18px;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 14px;
+}
+
+.cart-line__media {
+    width: 96px;
+    height: 96px;
+    background: var(--navy);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.cart-line__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cart-line__body h3 {
+    font-size: 1.15rem;
+    margin: 2px 0 4px;
+}
+
+.cart-line__qty {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.cart-line__qty .input {
+    width: 80px;
+}
+
+.cart-line__total {
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+    text-align: right;
+}
+
+.cart-summary h2 {
+    font-size: 1.4rem;
+    margin-bottom: 18px;
+}
+
+.summary-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 20px;
+}
+
+.summary-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.summary-list dt {
+    margin: 0;
+}
+
+.summary-list dd {
+    margin: 0;
+    color: var(--charcoal);
+}
+
+.summary-list__total {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    font-size: 1rem;
+}
+
+.summary-list__total dd {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+/* ---------- Checkout ---------- */
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.checkout-items {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.checkout-item {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.checkout-item__media {
+    width: 64px;
+    height: 64px;
+    background: var(--navy);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.checkout-item__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.checkout-item strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--navy);
+}
+
+.checkout-item small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.checkout-item span {
+    font-size: 13px;
+}
+
+.payment-options {
+    display: grid;
+    gap: 12px;
+}
+
+.payment-option {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    padding: 16px;
+    background: var(--warm-white);
+    cursor: pointer;
+}
+
+.payment-option input {
+    margin-top: 4px;
+    accent-color: var(--gold-ink);
+}
+
+.payment-option strong {
+    display: block;
+    font-size: 14px;
+    color: var(--navy);
+}
+
+.payment-option small {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.payment-option.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- Product buy box ---------- */
+
+.product-buy {
+    margin-top: 26px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    background: var(--warm-white);
+}
+
+.product-buy__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.product-buy__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.product-buy__price {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    color: var(--navy);
+}
+
+/* ---------- Order progress ---------- */
+
+.order-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-step {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.order-step__dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    background: var(--white);
+    font-size: 12px;
+}
+
+.order-step__dot svg {
+    width: 16px;
+    height: 16px;
+}
+
+.order-step.is-done .order-step__dot,
+.order-step.is-current .order-step__dot {
+    background: var(--navy);
+    color: var(--white);
+    border-color: var(--navy);
+}
+
+.order-step.is-current .order-step__label {
+    color: var(--navy);
+    font-weight: 600;
+}
+
+/* ---------- Order list ---------- */
+
+.order-list {
+    display: grid;
+    gap: 12px;
+}
+
+.order-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.order-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.order-card h3 {
+    font-size: 1.15rem;
+    margin: 2px 0 4px;
+}
+
+.order-card__state {
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+    text-align: right;
+}
+
+.status-pill {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    background: var(--warm-white);
+    border: 1px solid var(--line);
+    color: var(--navy);
+}
+
+.status-pill--delivered {
+    background: #eef6ec;
+    border-color: #c6dcc0;
+    color: #2f5c28;
+}
+
+.status-pill--cancelled {
+    background: #fdf2f1;
+    border-color: #e6c3bf;
+    color: #8c2f27;
+}
+
+@media (max-width: 900px) {
+    .cart-layout,
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-line {
+        grid-template-columns: 70px 1fr;
+        gap: 12px;
+    }
+
+    .cart-line__qty,
+    .cart-line__total {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        justify-items: start;
+        text-align: left;
+    }
+
+    .order-step__label {
+        font-size: 9.5px;
+    }
+}
+
+@media (max-width: 560px) {
+    .product-buy__row {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-line {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-line__media {
+        width: 100%;
+        height: 180px;
+    }
+
+    .product-buy__foot {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

@@ -7,10 +7,12 @@
     $unpaidInvoices = \App\Models\Invoice::where('payment_status', '!=', 'paid')->count();
     $lowStock = \App\Models\Fabric::lowStock()->count();
     $unreadNotifications = \App\Models\AppNotification::unreadCountForAdmins();
+    $newShopOrders = \App\Models\ShopOrder::where('status', 'confirmed')->count();
     $navItems = [
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
         ['label' => 'My Account', 'route' => 'admin.profile.edit', 'icon' => 'settings'],
         ['label' => 'Appointments', 'route' => 'admin.appointments.index', 'icon' => 'calendar', 'count' => $pendingCount],
+        ['label' => 'Shop Orders', 'route' => 'admin.shop-orders.index', 'icon' => 'folder', 'count' => $newShopOrders],
         ['label' => 'Orders', 'route' => 'admin.orders.index', 'icon' => 'folder', 'count' => $activeOrders],
         ['label' => 'Measurements', 'route' => 'admin.measurements.index', 'icon' => 'ruler'],
         ['label' => 'Institutions', 'route' => 'admin.institutions.index', 'icon' => 'school'],

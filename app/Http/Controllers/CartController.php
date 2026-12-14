@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CompanyProduct;
+use App\Services\Cart;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class CartController extends Controller
+{
+    public function index(Cart $cart): View
+    {
+        return view('pages.cart.index', [
+            'lines' => $cart->lines(),
+            'subtotal' => $cart->subtotal(),
+            'deliveryFee' => (float) config('shop.delivery_fee', 0),
+        ]);
+    }
+
+    public function add(Request $request, Cart $cart): RedirectResponse
+    {
+        $data = $request->validate([
+            'product_id' => ['required', 'integer'],
+            'size' => ['nullable', 'string', 'max:10'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $product = CompanyProduct::query()->active()->find($data['product_id']);
+
+        if (! $product) {
+            return back()->with('cart_error', 'That product is no longer available.');
+        }
+
+        if (! $product->hasPrice()) {
+            return back()->with('cart_error', 'This product is enquiry-only. Send a quotation request instead.');
+        }
+
+        $size = $data['size'] ?? null;
+
+        if (! empty($product->sizes) && ! in_array($size, $product->sizes, true)) {
+            return back()->with('cart_error', 'Choose one of the available sizes.');
+        }
+
+        $cart->add($product->id, $size, (int) ($data['quantity'] ?? 1));
+
+        return redirect()
+            ->route('cart.index')
+            ->with('cart_status', $product->name.' was added to your cart.');
+    }
+
+    public function update(Request $request, string $key, Cart $cart): RedirectResponse
+    {
+        $data = $request->validate([
+            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
+        ]);
+
+        $cart->update($key, (int) $data['quantity']);
+
+        return redirect()->route('cart.index')->with('cart_status', 'Cart updated.');
+    }
+
+    public function remove(string $key, Cart $cart): RedirectResponse
+    {
+        $cart->remove($key);
+
+        return redirect()->route('cart.index')->with('cart_status', 'Item removed from the cart.');
+    }
+
+    public function clear(Cart $cart): RedirectResponse
+    {
+        $cart->clear();
+
+        return redirect()->route('cart.index')->with('cart_status', 'Cart cleared.');
+    }
+}

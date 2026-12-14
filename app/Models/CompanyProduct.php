@@ -10,7 +10,7 @@ class CompanyProduct extends Model
 {
     protected $fillable = [
         'company', 'name', 'category', 'collection', 'short_description',
-        'description', 'specifications', 'sizes', 'colours', 'fabric',
+        'description', 'specifications', 'sizes', 'colours', 'fabric', 'price',
         'image_path', 'sort_order', 'is_active', 'is_featured',
     ];
 
@@ -20,6 +20,7 @@ class CompanyProduct extends Model
             'sizes' => 'array',
             'colours' => 'array',
             'specifications' => 'array',
+            'price' => 'decimal:2',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
         ];
@@ -91,6 +92,17 @@ class CompanyProduct extends Model
     public function hasPhotos(): bool
     {
         return $this->image_path !== null || $this->images->isNotEmpty();
+    }
+
+    /** A product can be bought online only when the owner has set a price. */
+    public function hasPrice(): bool
+    {
+        return $this->price !== null && (float) $this->price > 0;
+    }
+
+    public function formattedPrice(): string
+    {
+        return '₹'.number_format((float) $this->price, 2);
     }
 
     public function categoryLabel(): string

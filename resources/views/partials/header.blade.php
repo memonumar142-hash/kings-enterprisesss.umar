@@ -26,6 +26,7 @@
         ['label' => 'Contact Us', 'url' => route('contact')],
     ];
     $isActive = fn (string $url) => rtrim(parse_url($url, PHP_URL_PATH), '/') === rtrim($currentPath, '/');
+    $cartCount = app(\App\Services\Cart::class)->count();
 @endphp
 
 <header class="site-header">
@@ -53,6 +54,10 @@
                 <a class="masthead__call" href="{{ phone_tel($site->phonePrimary()) }}">
                     <span>Speak to us</span>
                     <strong>{{ $site->phonePrimary() }}</strong>
+                </a>
+                <a class="masthead__cart" href="{{ route('cart.index') }}" aria-label="Shopping cart with {{ $cartCount }} {{ Str::plural('item', $cartCount) }}">
+                    <x-icon name="cart" />
+                    <span class="masthead__cart-count">{{ $cartCount }}</span>
                 </a>
                 <a class="btn btn--gold btn--sm" href="{{ route('appointments.create') }}">Book Measurement</a>
                 <button class="nav-toggle" type="button" data-menu-open aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
@@ -131,6 +136,10 @@
 
         <div class="mobile-menu__foot">
             <a class="btn btn--gold btn--block" href="{{ route('appointments.create') }}">Book Measurement</a>
+            <a class="btn btn--outline btn--block" href="{{ route('cart.index') }}">
+                <x-icon name="cart" />
+                Shopping Cart ({{ $cartCount }})
+            </a>
             <a class="btn btn--outline btn--block" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
                 <x-icon name="whatsapp" />
                 WhatsApp Enquiry

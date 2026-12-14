@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ShopOrder;
+use App\Models\ShopOrderItem;
+use App\Models\ShopPayment;
+use App\Services\Cart;
+use App\Services\OrderNotifier;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class CheckoutController extends Controller
+{
+    public function index(Request $request, Cart $cart): View|RedirectResponse
+    {
+        $lines = $cart->lines();
+
+        if ($lines === []) {
+            return redirect()->route('cart.index')
+                ->with('cart_error', 'Your cart is empty. Add a product before checkout.');
+        }
+
+        $subtotal = $cart->subtotal();
+        $deliveryFee = (float) config('shop.delivery_fee', 0);
+
+        return view('pages.checkout.index', [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'deliveryFee' => $deliveryFee,
+            'total' => round($subtotal + $deliveryFee, 2),
+            'user' => $request->user(),
+            'onlineMethods' => config('shop.online_methods', []),
+        ]);
+    }
+
+    public function store(Request $request, Cart $cart, OrderNotifier $notifier): RedirectResponse
+    {
+        $lines = $cart->lines();
+
+        if ($lines === []) {
+            return redirect()->route('cart.index')->with('cart_error', 'Your cart is empty.');
+        }
+
+        // Accept +91, spaces and dashes, then keep the ten-digit local number.
+        $request->merge([
+            'phone' => $this->localPhone((string) $request->input('phone')),
+            'pincode' => preg_replace('/\s+/', '', (string) $request->input('pincode')),
+        ]);
+
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'min:2', 'max:100'],
+            'email' => ['required', 'email', 'max:190'],
+            'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/'],
+            'address_line' => ['required', 'string', 'min:5', 'max:200'],
+            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'state' => ['required', 'string', 'min:2', 'max:100'],
+            'pincode' => ['required', 'regex:/^[1-9][0-9]{5}$/'],
+            'instructions' => ['nullable', 'string', 'max:500'],
+            'payment_method' => ['required', Rule::in(['cod'])],
+        ], [
+            'phone.regex' => 'Enter a valid Indian mobile number, for example 9975165154.',
+            'pincode.regex' => 'Enter a valid six-digit PIN code, for example 411048.',
+            'payment_method.in' => 'That payment method is not available yet. Choose Cash on Delivery.',
+        ]);
+
+        $subtotal = $cart->subtotal();
+        $deliveryFee = (float) config('shop.delivery_fee', 0);
+        $total = round($subtotal + $deliveryFee, 2);
+
+        $order = DB::transaction(function () use ($data, $lines, $subtotal, $deliveryFee, $total, $request) {
+            $order = ShopOrder::create([
+                'reference' => ShopOrder::generateReference(),
+                'user_id' => $request->user()?->id,
+                'customer_name' => $data['customer_name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'address_line' => $data['address_line'],
+                'city' => $data['city'],
+                'state' => $data['state'],
+                'pincode' => $data['pincode'],
+                'instructions' => $data['instructions'] ?? null,
+                'subtotal' => $subtotal,
+                'delivery_fee' => $deliveryFee,
+                'total' => $total,
+                'payment_method' => 'cod',
+                'payment_status' => 'pending',
+                'status' => 'confirmed',
+                'placed_at' => now(),
+            ]);
+
+            foreach ($lines as $line) {
+                ShopOrderItem::create([
+                    'shop_order_id' => $order->id,
+                    'company_product_id' => $line['product']->id,
+                    'company' => $line['product']->company,
+                    'name' => $line['product']->name,
+                    'size' => $line['size'],
+                    'unit_price' => $line['unit_price'],
+                    'quantity' => $line['qty'],
+                    'line_total' => $line['line_total'],
+                ]);
+            }
+
+            $order->history()->create([
+                'status' => 'confirmed',
+                'note' => 'Order placed by the customer.',
+            ]);
+
+            ShopPayment::create([
+                'shop_order_id' => $order->id,
+                'provider' => 'cod',
+                'amount' => $total,
+                'status' => 'pending',
+            ]);
+
+            return $order;
+        });
+
+        $reference = $order->reference;
+        $references = session('shop_order_refs', []);
+        $references[] = $reference;
+        session(['shop_order_refs' => array_values(array_unique($references))]);
+
+        $cart->clear();
+        $notifier->send($order, 'confirmed');
+
+        return redirect()
+            ->route('shop-orders.confirmation', $order)
+            ->with('shop_status', 'Your order is confirmed.');
+    }
+
+    /** Keep the last ten digits of an Indian number. */
+    protected function localPhone(string $value): string
+    {
+        $digits = preg_replace('/\D+/', '', $value) ?? '';
+
+        if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
+            return substr($digits, 2);
+        }
+
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            return substr($digits, 1);
+        }
+
+        return $digits;
+    }
+}

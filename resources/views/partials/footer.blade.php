@@ -51,6 +51,8 @@
                     <li><a href="{{ route('gallery') }}">Gallery</a></li>
                     <li><a href="{{ route('appointments.create') }}">Book Appointment</a></li>
                     <li><a href="{{ route('quotes.create') }}">Request a Quotation</a></li>
+                    <li><a href="{{ route('cart.index') }}">Shopping Cart</a></li>
+                    <li><a href="{{ route('track.index') }}">Track Order</a></li>
                     <li><a href="{{ route('contact') }}">Contact Us</a></li>
                     <li><a href="{{ route('legal.appointments') }}">Appointment Policy</a></li>
                 </ul>

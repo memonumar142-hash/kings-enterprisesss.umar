@@ -43,12 +43,13 @@ return [
     |--------------------------------------------------------------------------
     | Cards and menu labels
     |--------------------------------------------------------------------------
-    | Three collections only: HPCL, BPCL and IndianOil.
+    | Four collections: HPCL, BPCL, IndianOil and MNGL.
     */
     'display_order' => [
         ['company' => 'hpcl', 'label' => 'HPCL'],
         ['company' => 'bpcl', 'label' => 'BPCL'],
         ['company' => 'indianoil', 'label' => 'IndianOil'],
+        ['company' => 'mngl', 'label' => 'MNGL'],
     ],
 
     'companies' => [
@@ -91,6 +92,20 @@ return [
             'accent_colour' => '#1a4f9c',
             'storage_folder' => 'indian-oil',
             'aliases' => ['iocl'],
+        ],
+
+        'mngl' => [
+            'slug' => 'mngl',
+            'name' => 'MNGL',
+            'legal_name' => 'Mahanagar Gas Limited',
+            'tagline' => 'Uniform clothing for MNGL city gas teams',
+            'description' => 'Clothing for MNGL teams. The collection is ready for the first uniforms to be uploaded.',
+            'intro' => 'Explore the MNGL uniform collection by Kings Enterprises. We offer uniform solutions for MNGL personnel, combining a smart corporate appearance with comfort and practical everyday wear. Discover our uniform collection and contact us for product details, available sizes and enquiries.',
+            'logo' => 'assets/logos/mngl.svg',
+            'brand_colour' => '#00539b',
+            'accent_colour' => '#78be20',
+            'storage_folder' => 'mngl',
+            'aliases' => [],
         ],
 
     ],

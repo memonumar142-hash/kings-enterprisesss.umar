@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Petrol Pump Uniforms')
-@section('description', 'Dedicated uniform clothing collections for HPCL, BPCL and IndianOil petrol pump teams, tailored by Kings Enterprises, Pune.')
+@section('description', 'Dedicated uniform clothing collections for HPCL, BPCL, IndianOil and MNGL petrol pump teams, tailored by Kings Enterprises, Pune.')
 
 @section('content')
     <section class="page-hero page-hero--fuel">
@@ -20,7 +20,7 @@
             <div class="section-head reveal">
                 <span class="eyebrow">Company collections</span>
                 <h2>One collection for each petrol company.</h2>
-                <p>HPCL, BPCL and IndianOil each have a dedicated page with its own clothing collection.</p>
+                <p>HPCL, BPCL, IndianOil and MNGL each have a dedicated page with its own clothing collection.</p>
             </div>
 
             <div class="fuel-grid">

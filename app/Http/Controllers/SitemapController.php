@@ -23,6 +23,7 @@ class SitemapController extends Controller
         ];
 
         $urls[] = ['loc' => route('fuel.index'), 'priority' => '0.8'];
+        $urls[] = ['loc' => route('fuel.winter'), 'priority' => '0.8'];
 
         foreach (config('fuel_companies.companies') as $slug => $company) {
             $urls[] = ['loc' => route('fuel.show', $slug), 'priority' => '0.7'];

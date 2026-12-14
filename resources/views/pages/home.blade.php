@@ -114,7 +114,7 @@
             <div class="section-head reveal">
                 <span class="eyebrow">Petrol pump uniforms</span>
                 <h2>A separate collection for each oil company.</h2>
-                <p>HPCL, BPCL and IndianOil each keep their own collection, so new uniforms added to one company never appear under another.</p>
+                <p>HPCL, BPCL, IndianOil and MNGL each keep their own collection, so new uniforms added to one company never appear under another.</p>
             </div>
 
             <div class="fuel-grid">

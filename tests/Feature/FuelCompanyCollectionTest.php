@@ -22,7 +22,7 @@ class FuelCompanyCollectionTest extends TestCase
         return User::factory()->create(['is_admin' => true]);
     }
 
-    public function test_overview_lists_the_three_company_labels(): void
+    public function test_overview_lists_the_four_company_labels(): void
     {
         $response = $this->get(route('fuel.index'));
 
@@ -31,10 +31,12 @@ class FuelCompanyCollectionTest extends TestCase
         $response->assertSee('HPCL');
         $response->assertSee('BPCL');
         $response->assertSee('IndianOil');
+        $response->assertSee('MNGL');
         $response->assertDontSee('IOCL');
         $response->assertSee('Hindustan Petroleum Corporation Limited');
         $response->assertSee('Bharat Petroleum Corporation Limited');
         $response->assertSee('Indian Oil Corporation Limited');
+        $response->assertSee('Mahanagar Gas Limited');
         $response->assertSee('New collection coming soon');
     }
 
@@ -64,8 +66,8 @@ class FuelCompanyCollectionTest extends TestCase
             ->assertStatus(301);
 
         $this->assertArrayNotHasKey('iocl', config('fuel_companies.companies'));
-        $this->assertCount(3, config('fuel_companies.companies'));
-        $this->assertCount(3, config('fuel_companies.display_order'));
+        $this->assertCount(4, config('fuel_companies.companies'));
+        $this->assertCount(4, config('fuel_companies.display_order'));
     }
 
     public function test_no_iocl_label_is_shown_anywhere(): void
@@ -73,6 +75,31 @@ class FuelCompanyCollectionTest extends TestCase
         $this->get(route('fuel.index'))->assertDontSee('IOCL');
         $this->get(route('fuel.show', 'indianoil'))->assertDontSee('IOCL');
         $this->get(route('home'))->assertDontSee('IOCL');
+    }
+
+    public function test_winter_page_groups_products_by_company(): void
+    {
+        CompanyProduct::create([
+            'company' => 'bpcl',
+            'name' => 'BPCL Padded Jacket',
+            'category' => 'jacket',
+            'collection' => 'winter',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('fuel.winter'))
+            ->assertOk()
+            ->assertSee('Winter Collection')
+            ->assertSee('BPCL Winter Collection')
+            ->assertSee('BPCL Padded Jacket')
+            ->assertSee('HPCL Winter Collection')
+            ->assertSee('IndianOil Winter Collection')
+            ->assertSee('MNGL Winter Collection');
+
+        // A winter item stays inside its own company and its own section.
+        $this->get(route('fuel.show', 'bpcl'))->assertSee('BPCL Padded Jacket');
+        $this->get(route('fuel.show', 'hpcl'))->assertDontSee('BPCL Padded Jacket');
+        $this->get(route('fuel.show', 'mngl'))->assertDontSee('BPCL Padded Jacket');
     }
 
     public function test_collections_stay_independent(): void

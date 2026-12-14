@@ -35,11 +35,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $host = request()->getHost();
+        $configuredHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 
         $isPrivateIp = filter_var($host, FILTER_VALIDATE_IP) !== false
             && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
 
-        if ($isPrivateIp && config('app.url')) {
+        // The preview proxy forwards the public host over plain HTTP, so the
+        // page would ask for http:// assets and the browser would block them
+        // as mixed content. Use APP_URL for the private IP and for its own host.
+        if (($isPrivateIp || ($configuredHost && $host === $configuredHost)) && config('app.url')) {
             URL::forceRootUrl(config('app.url'));
 
             if (str_starts_with((string) config('app.url'), 'https://')) {

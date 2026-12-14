@@ -16,6 +16,24 @@ class FuelCompanyController extends Controller
         return view('pages.fuel.index', compact('entries'));
     }
 
+    /**
+     * One winter page that collects the winter range of every company.
+     * The products stay grouped by company, so ranges never mix.
+     */
+    public function winter(): View
+    {
+        $companies = $this->companiesWithCounts();
+
+        $products = CompanyProduct::query()
+            ->winter()
+            ->active()
+            ->ordered()
+            ->get()
+            ->groupBy('company');
+
+        return view('pages.fuel.winter', compact('companies', 'products'));
+    }
+
     public function show(Request $request, string $company): View|RedirectResponse
     {
         $details = $this->resolveCompany($company);
@@ -107,7 +125,7 @@ class FuelCompanyController extends Controller
     }
 
     /**
-     * Cards for the overview page: HPCL, BPCL and IndianOil.
+     * Cards for the overview page: HPCL, BPCL, IndianOil and MNGL.
      *
      * @return array<int, array<string, mixed>>
      */

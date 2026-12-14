@@ -3774,6 +3774,60 @@ html:not(.js) .wizard-nav {
     margin-top: 24px;
 }
 
+/* ---------- Winter collection page ---------- */
+
+.winter-company {
+    padding: 36px 0;
+    border-top: 1px solid var(--line);
+}
+
+.winter-company:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.winter-company__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+
+.winter-company__brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.winter-company__brand img {
+    width: 120px;
+    height: 64px;
+    object-fit: contain;
+    flex: none;
+}
+
+.winter-company__brand .eyebrow {
+    margin-bottom: 6px;
+}
+
+.winter-company__brand h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+.winter-company__empty {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 18px 22px;
+    margin: 0;
+    background: var(--warm-white);
+    border: 1px dashed rgba(16, 28, 50, 0.18);
+    border-radius: 8px;
+}
+
 /* ---------- Search and filters ---------- */
 
 .fuel-toolbar {

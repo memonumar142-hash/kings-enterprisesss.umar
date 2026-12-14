@@ -40,6 +40,7 @@
                     @foreach ($footerFuelCompanies as $company)
                         <li><a href="{{ $company['url'] }}">{{ $company['label'] }}</a></li>
                     @endforeach
+                    <li><a href="{{ route('fuel.winter') }}">Winter Collection</a></li>
                 </ul>
             </div>
 

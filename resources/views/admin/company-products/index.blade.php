@@ -13,7 +13,7 @@
         <div>
             <span class="eyebrow">Product management</span>
             <h1>Petrol Pump Uniforms</h1>
-            <p>Add and edit clothing for HPCL, BPCL and IndianOil. A product appears only in the company you choose.</p>
+            <p>Add and edit clothing for HPCL, BPCL, IndianOil and MNGL. A product appears only in the company you choose.</p>
         </div>
         <a class="btn btn--gold" href="{{ $createUrl }}">Add product</a>
     </div>

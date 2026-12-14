@@ -75,11 +75,12 @@ Route::get('/custom-suits', [ServiceController::class, 'show'])
 |--------------------------------------------------------------------------
 | Petrol pump uniform collections
 |--------------------------------------------------------------------------
-| One independent collection per company: HPCL, BPCL and IndianOil. The old
-| "iocl" address redirects to the IndianOil collection.
+| One independent collection per company: HPCL, BPCL, IndianOil and MNGL.
+| The old "iocl" address redirects to the IndianOil collection.
 */
 
 Route::get('/petrol-pump-uniforms', [FuelCompanyController::class, 'index'])->name('fuel.index');
+Route::get('/winter-collection', [FuelCompanyController::class, 'winter'])->name('fuel.winter');
 Route::get('/petrol-pump-uniforms/{company}', [FuelCompanyController::class, 'show'])->name('fuel.show');
 Route::get('/petrol-pump-uniforms/{company}/{product}', [FuelCompanyController::class, 'product'])
     ->whereNumber('product')->name('fuel.product');

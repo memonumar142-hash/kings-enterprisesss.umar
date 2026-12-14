@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\KingsAssistant;
+use App\Models\CompanyProduct;
 use App\Models\Service;
 use App\Support\Site;
 use Illuminate\Support\Str;
@@ -51,6 +52,27 @@ class RuleBasedAssistant implements KingsAssistant
 
         if ($this->has($text, ['human', 'person', 'agent', 'representative', 'talk to someone', 'call me', 'speak to someone'])) {
             return $this->humanReply();
+        }
+
+        // Company collections and the shared winter range.
+        if ($this->has($text, ['hpcl', 'hindustan petroleum'])) {
+            return $this->companyReply('hpcl');
+        }
+
+        if ($this->has($text, ['bpcl', 'bharat petroleum'])) {
+            return $this->companyReply('bpcl');
+        }
+
+        if ($this->has($text, ['indianoil', 'indian oil', 'iocl'])) {
+            return $this->companyReply('indianoil');
+        }
+
+        if ($this->has($text, ['mngl', 'mahanagar gas'])) {
+            return $this->companyReply('mngl');
+        }
+
+        if ($this->has($text, ['winter', 'padded jacket', 'hooded jacket', 'insulated', 'cold weather'])) {
+            return $this->winterReply();
         }
 
         return match (true) {
@@ -253,8 +275,60 @@ class RuleBasedAssistant implements KingsAssistant
     protected function greetingReply(): array
     {
         return [
-            'reply' => "Welcome to Kings Enterprises! I'm Kings Assistant. How can I help you today?\n\nI can explain our services, help you pick the right uniform category, start an appointment or guide you to a bulk quotation request.",
+            'reply' => "Welcome to Kings Enterprises! I'm the Kings AI Assistant. How can I help you today?\n\nI can explain our HPCL, BPCL, IndianOil and MNGL uniform collections, the winter range, our tailoring services, appointments and bulk quotation requests.",
             'quick_replies' => $this->starterReplies(),
+        ];
+    }
+
+    /**
+     * Answer about one company collection, using live catalogue counts only.
+     */
+    protected function companyReply(string $slug): array
+    {
+        $company = config('fuel_companies.companies.'.$slug);
+
+        if (! $company) {
+            return $this->fallbackReply();
+        }
+
+        $count = CompanyProduct::query()->forCompany($slug)->active()->count();
+        $countLine = $count > 0
+            ? $count.' '.Str::plural('item', $count).' are published in this collection.'
+            : 'The catalogue is being prepared. Photographs and details appear once the company approves them.';
+
+        return [
+            'reply' => $company['name'].' uniform collection — '.$company['legal_name'].".\n\n".$company['tagline'].".\n\n".$countLine."\n\nTell me the garments you need, for example shirts, trousers, jackets or uniform sets. Our team confirms sizes and prepares the quotation. I do not quote prices or promise dates.",
+            'quick_replies' => [
+                ['label' => $company['name'].' winter wear', 'message' => 'Show me the winter collection'],
+                ['label' => 'Request a quotation', 'message' => 'I want a bulk order quotation'],
+                ['label' => 'See all companies', 'message' => 'Which petrol pump uniform collections do you have?'],
+            ],
+            'actions' => [
+                ['label' => 'Open '.$company['name'].' collection', 'url' => route('fuel.show', $slug)],
+                ['label' => 'Winter collection', 'url' => route('fuel.winter')],
+            ],
+        ];
+    }
+
+    protected function winterReply(): array
+    {
+        $winterCount = CompanyProduct::query()->winter()->active()->count();
+        $line = $winterCount > 0
+            ? $winterCount.' '.Str::plural('winter item', $winterCount).' are published across the four companies.'
+            : 'No winter items are published yet. Each company range appears once the company approves the photographs.';
+
+        return [
+            'reply' => "Our winter range covers HPCL, BPCL, IndianOil and MNGL.\n\n".$line."\n\nWinter products can include padded jackets, hooded jackets and insulated workwear. Every item stays with its own company, so the ranges never mix.\n\nOpen the winter page below, or tell me which company you need.",
+            'quick_replies' => [
+                ['label' => 'HPCL winter', 'message' => 'Show me HPCL uniforms'],
+                ['label' => 'BPCL winter', 'message' => 'Show me BPCL uniforms'],
+                ['label' => 'IndianOil winter', 'message' => 'Show me IndianOil uniforms'],
+                ['label' => 'MNGL winter', 'message' => 'Show me MNGL uniforms'],
+            ],
+            'actions' => [
+                ['label' => 'Winter collection', 'url' => route('fuel.winter')],
+                ['label' => 'Request a quotation', 'url' => route('quotes.create')],
+            ],
         ];
     }
 
@@ -437,14 +511,14 @@ class RuleBasedAssistant implements KingsAssistant
     protected function starterReplies(): array
     {
         return [
-            ['label' => 'I need school uniforms', 'message' => 'I need school uniforms'],
-            ['label' => 'I want hotel staff uniforms', 'message' => 'I want hotel staff uniforms'],
-            ['label' => 'I need hospital uniforms', 'message' => 'I need hospital uniforms'],
-            ['label' => 'I want corporate uniforms', 'message' => 'I want corporate uniforms'],
-            ['label' => 'I need a custom-tailored suit', 'message' => 'I need a custom-tailored suit'],
-            ['label' => 'I want to book a measurement', 'message' => 'I want to book a measurement'],
-            ['label' => 'I want a bulk order quotation', 'message' => 'I want a bulk order quotation'],
-            ['label' => 'How can I contact you?', 'message' => 'How can I contact you?'],
+            ['label' => 'HPCL uniforms', 'message' => 'Tell me about HPCL uniforms'],
+            ['label' => 'BPCL uniforms', 'message' => 'Tell me about BPCL uniforms'],
+            ['label' => 'IndianOil uniforms', 'message' => 'Tell me about IndianOil uniforms'],
+            ['label' => 'MNGL uniforms', 'message' => 'Tell me about MNGL uniforms'],
+            ['label' => 'Winter collection', 'message' => 'Show me the winter collection'],
+            ['label' => 'School uniforms', 'message' => 'I need school uniforms'],
+            ['label' => 'Request a quotation', 'message' => 'I want a bulk order quotation'],
+            ['label' => 'Contact details', 'message' => 'How can I contact you?'],
         ];
     }
 

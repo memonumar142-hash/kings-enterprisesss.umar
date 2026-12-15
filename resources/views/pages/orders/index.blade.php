@@ -17,6 +17,16 @@
 
     <section class="section section--white">
         <div class="container container--narrow">
+            @unless ($verified ?? true)
+                <div class="alert alert--error" role="status">
+                    <x-icon name="mail" />
+                    <div>
+                        <strong>Verify your email address to see guest orders placed with it.</strong>
+                        <p class="small">Orders linked to this account are shown below. Use the resend button on your account page.</p>
+                    </div>
+                </div>
+            @endunless
+
             @if ($orders->isEmpty())
                 <div class="empty-collection">
                     <div class="empty-collection__mark" aria-hidden="true">ORDERS</div>
@@ -36,6 +46,7 @@
                             <div class="order-card__state">
                                 <span class="status-pill status-pill--{{ $order->status }}">{{ $order->statusLabel() }}</span>
                                 <span class="small">{{ $order->paymentMethodLabel() }} · {{ $order->paymentStatusLabel() }}</span>
+                                <span class="small">{{ $order->tracking_number ? 'Tracking '.$order->tracking_number : 'View order and timeline' }}</span>
                             </div>
                         </a>
                     @endforeach

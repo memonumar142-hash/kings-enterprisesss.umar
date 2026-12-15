@@ -261,6 +261,44 @@
     color: var(--navy);
 }
 
+/* ---------- Order timeline ---------- */
+
+.order-timeline {
+    margin-top: 24px;
+}
+
+.order-timeline__list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 6px;
+    border-left: 2px solid #e3dfd4;
+}
+
+.order-timeline__item {
+    position: relative;
+    padding: 0 0 18px 22px;
+}
+
+.order-timeline__item:last-child {
+    padding-bottom: 0;
+}
+
+.order-timeline__dot {
+    position: absolute;
+    left: -7px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #c9a45c;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #c9a45c;
+}
+
+.order-timeline__item p {
+    color: #5d6675;
+}
+
 /* ---------- Order progress ---------- */
 
 .order-steps {

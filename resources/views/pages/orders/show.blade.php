@@ -47,10 +47,14 @@
                 <h3 class="mt-lg">Delivery address</h3>
                 <p>{{ $order->address_line }}<br>{{ $order->city }}, {{ $order->state }} {{ $order->pincode }}<br>{{ $order->phone }}</p>
 
+                <h3>Shipping</h3>
                 @if ($order->tracking_number || $order->courier_name)
-                    <h3>Shipping</h3>
                     <p>{{ $order->courier_name }} @if ($order->tracking_number) · Tracking {{ $order->tracking_number }} @endif</p>
+                @else
+                    <p class="small">Tracking details appear here after the order is shipped.</p>
                 @endif
+
+                @include('partials.order-timeline', ['order' => $order, 'timeline' => $timeline])
 
                 <h3>Payment</h3>
                 <p>{{ $order->paymentMethodLabel() }} · <strong>{{ $order->paymentStatusLabel() }}</strong></p>

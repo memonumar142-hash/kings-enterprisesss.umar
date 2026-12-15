@@ -4,6 +4,7 @@
     $navItems = [
         ['label' => 'Overview', 'route' => 'account.dashboard', 'icon' => 'dashboard'],
         ['label' => 'Orders', 'route' => 'account.orders.index', 'icon' => 'folder'],
+        ['label' => 'Shop Orders', 'route' => 'shop-orders.index', 'icon' => 'cart'],
         ['label' => 'Appointments', 'route' => 'account.appointments.index', 'icon' => 'calendar'],
         ['label' => 'Enquiries', 'route' => 'account.enquiries.index', 'icon' => 'message'],
         ['label' => 'Measurements', 'route' => 'account.measurements.index', 'icon' => 'ruler'],

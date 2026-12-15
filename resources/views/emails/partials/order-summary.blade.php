@@ -55,10 +55,19 @@
     {{ $order->phone }}
 </p>
 
+@php
+    // Signed link: only the inbox that received this email can open it.
+    $trackUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+        'track.show',
+        now()->addDays(90),
+        ['shopOrder' => $order, 'email_hash' => sha1(strtolower(trim($order->email)))]
+    );
+@endphp
+
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;">
     <tr>
         <td style="background:#c9a45c;padding:12px 22px;">
-            <a href="{{ route('track.show', $order) }}" style="color:#101c32;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:1px;">VIEW ORDER</a>
+            <a href="{{ $trackUrl }}" style="color:#101c32;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:1px;">TRACK YOUR ORDER</a>
         </td>
     </tr>
 </table>

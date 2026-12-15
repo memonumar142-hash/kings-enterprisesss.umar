@@ -135,14 +135,40 @@ class ShopOrder extends Model
         });
     }
 
-    /** True when a browser may see this order: owner, session visitor or admin. */
+    /**
+     * True when a browser may see this order: admin, the signed-in owner,
+     * a signed-in customer with a verified matching email, or the guest who
+     * placed it in this session.
+     */
     public function isVisibleTo(?User $user, array $sessionReferences = []): bool
     {
-        if ($user && ($user->is_admin || $this->user_id === $user->id)) {
-            return true;
+        if ($user) {
+            if ($user->is_admin || $this->user_id === $user->id) {
+                return true;
+            }
+
+            if ($this->email !== '' && $user->hasVerifiedEmail() && strcasecmp($this->email, $user->email) === 0) {
+                return true;
+            }
         }
 
         return in_array($this->reference, $sessionReferences, true);
+    }
+
+    /** Status history in the order it happened, for the customer timeline. */
+    public function timelineEntries()
+    {
+        $entries = $this->history()->reorder()->orderBy('id')->get();
+
+        if ($entries->isEmpty() && $this->placed_at) {
+            return collect([(object) [
+                'status' => 'placed',
+                'note' => 'Order placed by the customer.',
+                'created_at' => $this->placed_at,
+            ]]);
+        }
+
+        return $entries;
     }
 
     public static function generateReference(): string

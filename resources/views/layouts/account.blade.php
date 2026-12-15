@@ -66,6 +66,22 @@
                 @endauth
 
                 <div class="account-body">
+                    @auth
+                        @if (! auth()->user()->hasVerifiedEmail())
+                            <div class="alert alert--error" role="status">
+                                <x-icon name="mail" />
+                                <div>
+                                    <strong>Verify your email address.</strong>
+                                    <p class="small">Open the link in the verification email. If it did not arrive, request a new one.</p>
+                                    <form method="POST" action="{{ route('verification.send') }}" style="margin-top:8px">
+                                        @csrf
+                                        <button class="btn btn--outline btn--sm" type="submit">Resend verification email</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+                    @endauth
+
                     @if (session('status'))
                         <div class="alert alert--success" role="status">
                             <x-icon name="check" />

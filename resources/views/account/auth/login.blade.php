@@ -20,9 +20,12 @@
                 <input class="input" type="password" id="password" name="password" required autocomplete="current-password">
                 @error('password') <span class="error-text">{{ $message }}</span> @enderror
             </div>
-            <label class="checkbox-inline">
-                <input type="checkbox" name="remember" value="1"> Keep me signed in
-            </label>
+            <div class="row-actions" style="justify-content:space-between;">
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="remember" value="1"> Keep me signed in
+                </label>
+                <a class="small" href="{{ route('account.password.request') }}">Forgot password?</a>
+            </div>
             <button class="btn btn--gold" type="submit">Sign in</button>
         </form>
 

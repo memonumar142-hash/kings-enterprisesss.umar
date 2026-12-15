@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhooks/phonepe',
             'webhooks/razorpay',
+            'webhooks/resend',
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('account*')

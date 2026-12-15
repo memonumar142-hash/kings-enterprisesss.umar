@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Mail\ShopOrderMail;
 use App\Models\CompanyProduct;
+use App\Models\EmailLog;
 use App\Models\ShopOrder;
 use App\Models\User;
+use App\Support\Site;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ShopCheckoutTest extends TestCase
@@ -18,6 +18,7 @@ class ShopCheckoutTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        config(['mail.resend.api_key' => null]);
     }
 
     protected function product(array $overrides = []): CompanyProduct
@@ -108,7 +109,6 @@ class ShopCheckoutTest extends TestCase
 
     public function test_cash_on_delivery_creates_the_order_and_emails_the_customer(): void
     {
-        Mail::fake();
         $product = $this->product();
 
         $this->addToCart($product, 2);
@@ -135,10 +135,14 @@ class ShopCheckoutTest extends TestCase
             'status' => 'placed',
         ]);
 
-        Mail::assertSent(ShopOrderMail::class, function (ShopOrderMail $mail) use ($order) {
-            return $mail->status === 'confirmed' && $mail->order->reference === $order->reference;
-        });
+        $this->assertDatabaseHas('email_logs', [
+            'shop_order_id' => $order->id,
+            'template' => 'order-confirmation',
+            'recipient' => 'buyer@example.com',
+            'dedupe_key' => 'order:'.$order->id.':confirmed',
+        ]);
 
+        $this->assertDatabaseCount('email_logs', 1);
         $this->get(route('cart.index'))->assertSee('Your cart is empty');
     }
 
@@ -146,11 +150,19 @@ class ShopCheckoutTest extends TestCase
     {
         $order = $this->order();
 
-        $html = (new ShopOrderMail($order->load('items'), 'confirmed'))->render();
+        $html = view('emails.order-confirmation', [
+            'order' => $order->load('items'),
+            'site' => app(Site::class),
+            'contact' => config('mail.business'),
+        ])->render();
 
         $this->assertStringContainsString($order->reference, $html);
         $this->assertStringContainsString('HPCL Forecourt Shirt', $html);
         $this->assertStringContainsString('Cash on Delivery', $html);
+        $this->assertStringContainsString('Test Buyer', $html);
+        $this->assertStringContainsString('+91 9975165154', $html);
+        $this->assertStringContainsString('+91 832 942 1941', $html);
+        $this->assertStringContainsString('naved.kings5154@gmail.com', $html);
     }
 
     public function test_tracking_needs_both_the_order_number_and_phone(): void
@@ -186,17 +198,21 @@ class ShopCheckoutTest extends TestCase
 
     public function test_an_admin_status_change_sends_one_packed_email_only(): void
     {
-        Mail::fake();
         $order = $this->order();
         $admin = User::factory()->create(['is_admin' => true]);
+
+        // Placing the order must not send a packed email.
+        $this->assertDatabaseMissing('email_logs', ['template' => 'order-packed']);
 
         $this->actingAs($admin)
             ->patch(route('admin.shop-orders.status', $order), ['status' => 'packed'])
             ->assertSessionHas('status');
 
-        Mail::assertSent(ShopOrderMail::class, function (ShopOrderMail $mail) use ($order) {
-            return $mail->status === 'packed' && $mail->order->reference === $order->reference;
-        });
+        $this->assertDatabaseHas('email_logs', [
+            'shop_order_id' => $order->id,
+            'template' => 'order-packed',
+            'dedupe_key' => 'order:'.$order->id.':packed',
+        ]);
 
         $this->assertSame('packed', $order->fresh()->status);
         $this->assertDatabaseHas('shop_order_status_history', [
@@ -209,14 +225,11 @@ class ShopCheckoutTest extends TestCase
         $this->actingAs($admin)
             ->patch(route('admin.shop-orders.status', $order), ['status' => 'packed']);
 
-        $packedMails = Mail::sent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'packed');
-
-        $this->assertCount(1, $packedMails);
+        $this->assertSame(1, EmailLog::where('dedupe_key', 'order:'.$order->id.':packed')->count());
     }
 
     public function test_admin_can_confirm_a_placed_order_without_a_second_email(): void
     {
-        Mail::fake();
         $order = $this->order();
         $admin = User::factory()->create(['is_admin' => true]);
 
@@ -236,13 +249,12 @@ class ShopCheckoutTest extends TestCase
         ]);
 
         // Only the placement email exists. Confirming stays quiet.
-        $confirmedMails = Mail::sent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'confirmed');
-        $this->assertCount(1, $confirmedMails);
+        $this->assertSame(1, EmailLog::where('shop_order_id', $order->id)->count());
+        $this->assertSame(1, EmailLog::where('dedupe_key', 'order:'.$order->id.':confirmed')->count());
     }
 
     public function test_cancelling_needs_a_reason_and_keeps_it_in_the_history(): void
     {
-        Mail::fake();
         $order = $this->order();
         $admin = User::factory()->create(['is_admin' => true]);
 
@@ -266,7 +278,11 @@ class ShopCheckoutTest extends TestCase
             'note' => 'Size is not available.',
             'admin_id' => $admin->id,
         ]);
-        Mail::assertSent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'cancelled');
+        $this->assertDatabaseHas('email_logs', [
+            'shop_order_id' => $order->id,
+            'template' => 'order-cancelled',
+            'dedupe_key' => 'order:'.$order->id.':cancelled',
+        ]);
     }
 
     public function test_date_filter_shows_only_orders_in_the_range(): void

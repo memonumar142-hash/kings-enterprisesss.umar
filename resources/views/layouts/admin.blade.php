@@ -9,6 +9,7 @@
     $unreadNotifications = \App\Models\AppNotification::unreadCountForAdmins();
     $newShopOrders = \App\Models\ShopOrder::where('status', 'placed')->count();
     $lowStockProducts = \App\Models\CompanyProduct::lowStock()->count();
+    $failedEmails = \App\Models\EmailLog::whereIn('status', ['failed', 'bounced', 'complained'])->count();
     $navItems = [
         ['section' => 'Main'],
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'icon' => 'dashboard'],
@@ -17,6 +18,7 @@
         ['label' => 'Inventory', 'route' => 'admin.inventory.index', 'icon' => 'setup', 'count' => $lowStockProducts],
         ['label' => 'Customers', 'route' => 'admin.customers.index', 'icon' => 'users'],
         ['label' => 'Payments', 'route' => 'admin.shop-payments.index', 'icon' => 'folder'],
+        ['label' => 'Email Log', 'route' => 'admin.emails.index', 'icon' => 'mail', 'count' => $failedEmails],
         ['label' => 'Enquiries', 'route' => 'admin.enquiries.index', 'icon' => 'message', 'count' => $newEnquiryCount],
         ['label' => 'Reports', 'route' => 'admin.reports.index', 'icon' => 'dashboard'],
         ['label' => 'Settings', 'route' => 'admin.content.edit', 'icon' => 'settings'],

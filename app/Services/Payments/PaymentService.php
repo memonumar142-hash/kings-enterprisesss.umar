@@ -2,13 +2,12 @@
 
 namespace App\Services\Payments;
 
-use App\Mail\PaymentReceiptMail;
 use App\Models\ShopOrder;
 use App\Models\ShopPayment;
+use App\Services\Email\EmailService;
 use App\Services\OrderNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -380,14 +379,17 @@ class PaymentService
 
         app(OrderNotifier::class)->send($order, 'confirmed');
 
-        try {
-            Mail::to($order->email)->send(new PaymentReceiptMail($order, $payment));
-        } catch (Throwable $error) {
-            Log::warning('Payment receipt email could not be sent.', [
-                'order' => $order->reference,
-                'message' => $error->getMessage(),
-            ]);
-        }
+        app(EmailService::class)->send(
+            'payment-confirmation',
+            $order->email,
+            'Kings Enterprises: payment received for order '.$order->reference,
+            ['order' => $order, 'payment' => $payment],
+            'payment:'.$payment->id.':paid',
+            [
+                'shop_order_id' => $order->id,
+                'user_id' => $order->user_id,
+            ]
+        );
     }
 
     protected function merchantOrderId(ShopPayment $payment): string

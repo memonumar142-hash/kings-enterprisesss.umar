@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ShopOrder;
+use App\Services\Email\EmailService;
 use App\Services\OrderNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,15 +110,15 @@ class ShopOrderController extends Controller
         $message = 'Order status changed to '.$shopOrder->statusLabel().'.';
 
         if ($sent) {
-            $message .= ' The customer email was handed to the mail service.';
+            $message .= ' The email provider accepted the customer email.';
         } elseif (in_array($data['status'], OrderNotifier::STATUS_CHANGE_EMAILS, true)) {
-            $message .= ' The customer email could not be sent. Check the mail settings.';
+            $message .= ' The customer email was not accepted by the provider. Check the Email Log.';
         }
 
         return back()->with('status', $message);
     }
 
-    public function updatePayment(Request $request, ShopOrder $shopOrder): RedirectResponse
+    public function updatePayment(Request $request, ShopOrder $shopOrder, EmailService $emails): RedirectResponse
     {
         $data = $request->validate([
             'payment_status' => ['required', Rule::in(array_keys(config('shop.payment_statuses')))],
@@ -134,11 +135,25 @@ class ShopOrderController extends Controller
         if ($payment) {
             $payment->update(['status' => $data['payment_status']]);
         } else {
-            $shopOrder->payments()->create([
+            $payment = $shopOrder->payments()->create([
                 'provider' => $shopOrder->payment_method,
                 'amount' => $shopOrder->total,
                 'status' => $data['payment_status'],
             ]);
+        }
+
+        if ($data['payment_status'] === 'paid') {
+            // A COD payment marked paid in the admin still gets one receipt.
+            app(OrderNotifier::class)->send($shopOrder, 'confirmed');
+
+            $emails->send(
+                'payment-confirmation',
+                $shopOrder->email,
+                'Kings Enterprises: payment received for order '.$shopOrder->reference,
+                ['order' => $shopOrder->loadMissing('items'), 'payment' => $payment],
+                'payment:'.$payment->id.':paid',
+                ['shop_order_id' => $shopOrder->id, 'user_id' => $shopOrder->user_id]
+            );
         }
 
         $shopOrder->history()->create([

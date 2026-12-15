@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmailLog;
 use App\Models\User;
 use App\Services\CustomerLinker;
+use App\Services\Email\EmailService;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -66,7 +69,7 @@ class AuthController extends Controller
         return view('account.auth.register');
     }
 
-    public function register(Request $request, CustomerLinker $linker, NotificationService $notifications): RedirectResponse
+    public function register(Request $request, CustomerLinker $linker, NotificationService $notifications, EmailService $emails): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100'],
@@ -94,6 +97,8 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $linker->link($user);
 
+        $log = $this->sendVerification($user, $emails);
+
         $notifications->toAdmins(
             'customer_registered',
             'New customer account',
@@ -102,7 +107,62 @@ class AuthController extends Controller
         );
 
         return redirect()->route('account.dashboard')
-            ->with('status', 'Your account is ready. You can now track enquiries, orders and appointments.');
+            ->with('status', $this->verificationMessage($log));
+    }
+
+    /** Signed link from the verification email. */
+    public function verifyEmail(Request $request, string $id, string $hash): RedirectResponse
+    {
+        $user = User::query()->findOrFail($id);
+
+        if (! hash_equals(sha1($user->email), $hash) || $request->user()->id !== $user->id) {
+            abort(403);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        return redirect()->route('account.dashboard')
+            ->with('status', 'Your email address is verified.');
+    }
+
+    public function resendVerification(Request $request, EmailService $emails): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return back()->with('status', 'Your email address is already verified.');
+        }
+
+        return back()->with('status', $this->verificationMessage($this->sendVerification($user, $emails)));
+    }
+
+    protected function sendVerification(User $user, EmailService $emails): EmailLog
+    {
+        $url = URL::temporarySignedRoute('verification.verify', now()->addDays(3), [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]);
+
+        return $emails->send(
+            'verification',
+            $user->email,
+            'Verify your email address - Kings Enterprises',
+            ['user' => $user, 'url' => $url, 'expiresInDays' => 3],
+            null,
+            ['user_id' => $user->id]
+        );
+    }
+
+    /** State only what the provider actually accepted. */
+    protected function verificationMessage(EmailLog $log): string
+    {
+        if (in_array($log->status, ['sent', 'delivered'], true)) {
+            return 'Your account is ready. Check your inbox for the verification email.';
+        }
+
+        return 'Your account is ready. The verification email is not confirmed as sent yet. Use "Resend verification email" on your account page.';
     }
 
     public function logout(Request $request): RedirectResponse

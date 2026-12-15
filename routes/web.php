@@ -10,6 +10,7 @@ use App\Http\Controllers\Account\InvoiceController as AccountInvoiceController;
 use App\Http\Controllers\Account\MeasurementController as AccountMeasurementController;
 use App\Http\Controllers\Account\NotificationController as AccountNotificationController;
 use App\Http\Controllers\Account\OrderController as AccountOrderController;
+use App\Http\Controllers\Account\PasswordResetController as AccountPasswordResetController;
 use App\Http\Controllers\Account\ProfileController as AccountProfileController;
 use App\Http\Controllers\Account\QuotationController as AccountQuotationController;
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EmailLogController as AdminEmailLogController;
 use App\Http\Controllers\Admin\EnquiryController as AdminEnquiryController;
 use App\Http\Controllers\Admin\FabricController as AdminFabricController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
@@ -49,6 +51,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PublicDocumentController;
+use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ShopOrderController;
 use App\Http\Controllers\SitemapController;
@@ -163,6 +166,10 @@ Route::post('/webhooks/phonepe', [PaymentWebhookController::class, 'phonePe'])
 Route::post('/webhooks/razorpay', [PaymentWebhookController::class, 'razorpay'])
     ->name('webhooks.razorpay');
 
+// Resend delivery updates. Signed with Svix headers.
+Route::post('/webhooks/resend', [ResendWebhookController::class, 'handle'])
+    ->name('webhooks.resend');
+
 Route::get('/track-order', [TrackOrderController::class, 'index'])->name('track.index');
 Route::post('/track-order', [TrackOrderController::class, 'lookup'])
     ->middleware('throttle:10,1')->name('track.lookup');
@@ -200,6 +207,12 @@ Route::get('/invoice/{token}/pdf', [PublicDocumentController::class, 'invoicePdf
 |--------------------------------------------------------------------------
 */
 
+// Email verification links (signed URLs).
+Route::get('/email/verify/{id}/{hash}', [AccountAuthController::class, 'verifyEmail'])
+    ->middleware(['auth', 'signed', 'throttle:12,1'])->name('verification.verify');
+Route::post('/email/verification-notification', [AccountAuthController::class, 'resendVerification'])
+    ->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+
 Route::prefix('account')->name('account.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [AccountAuthController::class, 'showLogin'])->name('login');
@@ -208,6 +221,13 @@ Route::prefix('account')->name('account.')->group(function () {
         Route::get('register', [AccountAuthController::class, 'showRegister'])->name('register');
         Route::post('register', [AccountAuthController::class, 'register'])
             ->middleware('throttle:6,1')->name('register.store');
+
+        Route::get('forgot-password', [AccountPasswordResetController::class, 'showRequest'])->name('password.request');
+        Route::post('forgot-password', [AccountPasswordResetController::class, 'sendLink'])
+            ->middleware('throttle:6,1')->name('password.email');
+        Route::get('reset-password/{token}', [AccountPasswordResetController::class, 'showReset'])->name('password.reset');
+        Route::post('reset-password', [AccountPasswordResetController::class, 'reset'])
+            ->middleware('throttle:10,1')->name('password.update');
     });
 
     Route::middleware('auth')->group(function () {
@@ -293,6 +313,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('institutions/{institution}', [AdminInstitutionController::class, 'destroy'])->name('institutions.destroy');
 
         Route::get('payments', [AdminShopPaymentController::class, 'index'])->name('shop-payments.index');
+        Route::get('emails', [AdminEmailLogController::class, 'index'])->name('emails.index');
 
         Route::get('shop-orders', [AdminShopOrderController::class, 'index'])->name('shop-orders.index');
         Route::get('shop-orders/{shopOrder}', [AdminShopOrderController::class, 'show'])->name('shop-orders.show');

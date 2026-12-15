@@ -115,4 +115,36 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Transactional email
+    |--------------------------------------------------------------------------
+    | Resend is used over its HTTPS API. The sending address must belong to a
+    | domain verified in Resend. Keys never go in code or a commit.
+    */
+
+    'provider' => env('EMAIL_PROVIDER', 'resend'),
+
+    'resend' => [
+        'api_key' => env('RESEND_API_KEY'),
+        'endpoint' => 'https://api.resend.com/emails',
+        'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
+    ],
+
+    'business' => [
+        'phone_primary' => '+91 9975165154',
+        'phone_secondary' => '+91 832 942 1941',
+        'email' => 'naved.kings5154@gmail.com',
+    ],
+
+    'delivery_statuses' => [
+        'queued' => 'Queued',
+        'sent' => 'Accepted by provider',
+        'delivered' => 'Delivered',
+        'failed' => 'Failed',
+        'bounced' => 'Bounced',
+        'complained' => 'Complained',
+        'logged' => 'Logged only (no provider)',
+    ],
+
 ];

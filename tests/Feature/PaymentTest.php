@@ -2,16 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Mail\PaymentReceiptMail;
-use App\Mail\ShopOrderMail;
 use App\Models\CompanyProduct;
+use App\Models\EmailLog;
 use App\Models\ShopOrder;
 use App\Models\ShopPayment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -23,6 +21,7 @@ class PaymentTest extends TestCase
         parent::setUp();
         $this->seed();
         Cache::flush();
+        config(['mail.resend.api_key' => null]);
 
         config([
             'payments.sandbox' => true,
@@ -160,7 +159,6 @@ class PaymentTest extends TestCase
 
     public function test_cash_on_delivery_creates_a_pending_payment_record(): void
     {
-        Mail::fake();
         $order = $this->checkout('cod');
         $payment = $this->payment($order);
 
@@ -204,7 +202,6 @@ class PaymentTest extends TestCase
 
     public function test_phonepe_return_uses_the_status_api_not_the_browser_message(): void
     {
-        Mail::fake();
         $order = $this->checkout('phonepe');
         $payment = $this->payment($order);
         $payment->update(['provider_order_id' => 'KE-PHONEPE-1']);
@@ -225,8 +222,16 @@ class PaymentTest extends TestCase
         $this->assertSame('paid', $order->payment_status);
         $this->assertNotNull($order->paidPayment());
 
-        Mail::assertSent(ShopOrderMail::class, fn (ShopOrderMail $mail) => $mail->status === 'confirmed');
-        Mail::assertSent(PaymentReceiptMail::class, fn (PaymentReceiptMail $mail) => $mail->payment->id === $payment->id);
+        $this->assertDatabaseHas('email_logs', [
+            'shop_order_id' => $order->id,
+            'template' => 'order-confirmation',
+            'dedupe_key' => 'order:'.$order->id.':confirmed',
+        ]);
+        $this->assertDatabaseHas('email_logs', [
+            'shop_order_id' => $order->id,
+            'template' => 'payment-confirmation',
+            'dedupe_key' => 'payment:'.$payment->id.':paid',
+        ]);
 
         $this->get(route('payments.receipt', $payment))
             ->assertOk()
@@ -276,7 +281,6 @@ class PaymentTest extends TestCase
 
     public function test_phonepe_webhook_checks_the_signature_and_ignores_duplicates(): void
     {
-        Mail::fake();
         $order = $this->checkout('phonepe');
         $payment = $this->payment($order);
         $payment->update(['provider_order_id' => 'KE-PHONEPE-4']);
@@ -306,7 +310,7 @@ class PaymentTest extends TestCase
 
         $this->assertSame('paid', $payment->fresh()->status);
         $this->assertSame(1, $order->history()->where('note', 'like', 'Online payment verified%')->count());
-        Mail::assertSent(PaymentReceiptMail::class, 1);
+        $this->assertSame(1, EmailLog::where('dedupe_key', 'payment:'.$payment->id.':paid')->count());
     }
 
     public function test_razorpay_creates_a_gateway_order_and_renders_official_checkout(): void
@@ -333,7 +337,6 @@ class PaymentTest extends TestCase
 
     public function test_razorpay_callback_needs_a_valid_signature_and_a_verified_captured_payment(): void
     {
-        Mail::fake();
         $order = $this->checkout('gpay');
         $payment = $this->payment($order);
         $payment->update(['provider_order_id' => 'order_TEST123']);
@@ -371,7 +374,7 @@ class PaymentTest extends TestCase
         $this->assertSame('paid', $payment->status);
         $this->assertSame($paymentId, $payment->transaction_id);
         $this->assertSame('paid', $order->fresh()->payment_status);
-        Mail::assertSent(PaymentReceiptMail::class, 1);
+        $this->assertSame(1, EmailLog::where('dedupe_key', 'payment:'.$payment->id.':paid')->count());
 
         // Duplicate callback is safe.
         $this->post(route('payments.razorpay.callback', $payment), [
@@ -381,7 +384,7 @@ class PaymentTest extends TestCase
         ]);
 
         $this->assertSame(1, $order->history()->where('note', 'like', 'Online payment verified%')->count());
-        Mail::assertSent(PaymentReceiptMail::class, 1);
+        $this->assertSame(1, EmailLog::where('dedupe_key', 'payment:'.$payment->id.':paid')->count());
     }
 
     public function test_razorpay_webhook_needs_a_valid_signature(): void

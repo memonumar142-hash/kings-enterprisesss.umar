@@ -4,12 +4,13 @@ Laravel application for the Kings Enterprises tailoring and uniform business in 
 
 ## Stack
 
-- PHP 8.2+ with Laravel 12
-- SQLite by default (`database/database.sqlite`)
-- Blade views with plain CSS and JavaScript (no front-end build step)
+- PHP 8.4+ with Laravel 13 (Symfony 8.2 packages require PHP 8.4.1 or newer)
+- SQLite by default for local work (`database/database.sqlite`); PostgreSQL (Supabase) in production
+- Blade views with plain CSS and JavaScript under `public/assets`
+- Node.js 24.x with npm 10+ for the Vite 8 / Tailwind 4 build (`npm ci`, `npm run build`)
 - `dompdf/dompdf` for quotation and invoice PDFs (free, bundled through Composer)
 
-No paid APIs or subscriptions are used. No payment gateway is connected.
+No paid API or subscription is required to run the site. Optional PhonePe and Razorpay payment gateways stay disabled while their keys are empty.
 
 ## Local setup
 
@@ -24,15 +25,10 @@ php artisan serve
 
 The seeder creates:
 
-- the administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
+- the administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (set both first; no default password is hardcoded)
 - website settings, six services, appointment availability and gallery items
 
-Default local administrator (change it before any real use):
-
-- Email: `admin@kingsenterprises.local`
-- Password: `ChangeMe-Kings-2026`
-
-To create or reset an administrator without the seeder, use `php artisan tinker` and set `is_admin` to `true` on a user. Passwords are hashed by the `hashed` cast on the `User` model.
+To create or reset an administrator without the seeder, run `php artisan admin:create` or use `php artisan tinker` and set `is_admin` and `role` to admin on a user. Passwords are hashed by the `hashed` cast on the `User` model.
 
 ## Main areas
 
@@ -59,7 +55,7 @@ Customers register at `/account/register`. When a customer registers or signs in
 - **Calendar** — month view of appointments and expected order completion dates.
 - **Audit log** — administrator actions with user, time and IP address.
 - **Assistant** — rule-based guided conversation for school uniforms, suits, bulk enquiries, order status and contact help. It starts forms and WhatsApp messages but never invents prices, availability or delivery promises.
-- **Petrol pump uniforms** — one independent clothing collection per oil company (HPCL, BPCL, IndianOil). Public pages at `/petrol-pump-uniforms`, with search, category filter, empty states and a product detail page with photo gallery, fabric, colours, sizes and a WhatsApp enquiry button. Administrators manage products at `/admin/uniform-collections`. IndianOil is the only display name; the old `/petrol-pump-uniforms/iocl` address redirects to it, so no duplicate company record or label exists.
+- **Petrol pump uniforms** — one independent clothing collection per oil company (HPCL, BPCL, IndianOil, MNGL / Maharashtra Natural Gas Limited). Public pages at `/petrol-pump-uniforms`, with search, category filter, empty states and a product detail page with photo gallery, fabric, colours, sizes and a WhatsApp enquiry button. Administrators manage products at `/admin/uniform-collections`. IndianOil is the only display name; the old `/petrol-pump-uniforms/iocl` address redirects to it, so no duplicate company record or label exists.
 - **Admin dashboard** — totals for products, clothing categories and each company collection, plus the five most recent products. The admin account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`; the password is stored as a hash. Administrators can change their own password at `/admin/profile`.
 
 ### Adding petrol pump uniforms
@@ -183,19 +179,42 @@ packages need PHP 8.4.1 or newer. `vercel.json`, `.vercelignore`
 and `api/index.php` hold the deployment setup. The Vite build output is not the
 site; Laravel serves every page through `api/index.php`.
 
+Vercel project settings:
+
+- Framework Preset: **Other**
+- Root Directory: repository root (where `composer.json`, `package.json` and `vercel.json` live)
+- Install Command: `npm ci --include=dev` (set in `vercel.json`; `package-lock.json` is committed)
+- Build Command: `npm run build` (set in `vercel.json`; Node 24.x from `package.json` engines)
+- Output Directory: `public`
+- PHP runtime: `vercel-php@0.8.0` in `vercel.json`, which runs Composer for `vendor/`
+
 Add these environment variables in **Vercel → Project → Settings → Environment
-Variables** (never commit them):
+Variables** for **Production and Preview** (never commit them):
 
 - `APP_KEY` — run `php artisan key:generate --show` and paste the value
 - `APP_URL` — your Vercel address, for example `https://your-project.vercel.app`
-- `DB_CONNECTION=pgsql` and the `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
-  `DB_USERNAME` and `DB_PASSWORD` values from Supabase (Project Settings → Database)
-- Optional: `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, Supabase storage keys
+- `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT=6543`, `DB_DATABASE=postgres`,
+  `DB_USERNAME`, `DB_PASSWORD` and `DB_SSLMODE=require` from Supabase
+  (Project Settings → Database → Connection pooling)
+- Administrator: set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` or run
+  `php artisan admin:create` after the production migration
+- Supabase Storage and Auth: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` (server only), `SUPABASE_BUCKET=kings-enterprises`,
+  `SUPABASE_ADMIN_EMAIL`
+- Email: `BUSINESS_EMAIL=naved.kings5154@gmail.com`, plus `RESEND_API_KEY`,
+  `MAIL_FROM_ADDRESS` (on a domain verified in Resend) and `RESEND_WEBHOOK_SECRET`
+  when live email is needed; without a key, mail is logged only
+- Optional payments: `PAYMENT_SANDBOX=true` and the PhonePe or Razorpay keys only
+  after the merchant account is approved
 
 Vercel's disk is read-only and temporary, so the local SQLite file cannot be
-used there. Use the Supabase PostgreSQL database and run `php artisan migrate`
-against it from your machine. Use Supabase Storage for uploads. Do not use
-`public/assets/products` in production.
+used there. Use the Supabase PostgreSQL database and run `php artisan migrate
+--force` against it from your machine (never run destructive migrations). Use
+Supabase Storage for uploads. Do not use `public/assets/products` in production.
+
+`vercel.json` sets `APP_CONFIG_CACHE`, `APP_PACKAGES_CACHE`, `APP_SERVICES_CACHE`,
+`APP_ROUTES_CACHE`, `VIEW_COMPILED_PATH` and logs to `/tmp` or stderr, so Laravel
+does not write to the read-only deployment folder.
 
 ## GitHub
 

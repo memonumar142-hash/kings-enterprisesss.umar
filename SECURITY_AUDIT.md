@@ -1,6 +1,6 @@
 # Kings Enterprises — Security Audit Report
 
-**Audit date:** 15 December 2026  
+**Audit date:** 16 December 2026  
 **Application:** Kings Enterprises Laravel website and administration platform  
 **Scope:** Authentication, authorisation and roles, admin route protection, input validation, database access, API rate limiting, session handling, CSRF, XSS/SQL injection protections, environment and secret handling, payment and email webhook verification, customer privacy, dependency audit, and Supabase Row Level Security applicability.
 
@@ -119,15 +119,15 @@ Until that migration is done, do not expose the Supabase database directly to br
 
 ## 3. Dependency audit
 
-- **PHP/Composer:** `composer audit --locked` reported **No security vulnerability advisories found**.
-- **JavaScript/npm:** an npm audit could not be run because the project has no `package-lock.json`. `package.json` contains only development dependencies and no application runtime packages. If a Node build step is added, commit a lockfile and run `npm audit` in CI.
+- **PHP/Composer:** the locked Symfony 8.2 packages were updated from 8.2.1 to 8.2.2 (Laravel 13.47.0) to close the December 2026 Symfony advisories. `composer audit --no-dev` now reports **No security vulnerability advisories found**.
+- **JavaScript/npm:** `package-lock.json` (lockfile version 3) is committed. `npm ci --ignore-scripts`, `npm run build` and `npm audit` pass with **0 vulnerabilities**. `package.json` contains only development dependencies and no application runtime packages.
 
 ## 4. Verification performed
 
 - Database migrations applied successfully, including the role migration.
 - Blade view compilation succeeded.
-- Full Laravel test suite passed after the changes (**180 tests, 1,282 assertions**, including the new analytics, enquiry workflow, support and security coverage).
-- `composer audit --locked` returned no advisories.
+- Full Laravel test suite passed after the changes (**189 tests, 1,486 assertions**, including the new analytics, enquiry workflow, support and security coverage).
+- `composer audit --no-dev` returned no advisories; `npm audit` returned 0 vulnerabilities.
 
 ## 5. Residual risks and recommendations
 
@@ -138,7 +138,6 @@ Until that migration is done, do not expose the Supabase database directly to br
 | CSP allows `'unsafe-inline'` for existing inline scripts and styles | Low–Medium | Move inline scripts/styles to external files or nonce/hash-based CSP to tighten the policy. |
 | HSTS is sent only on HTTPS requests | Low | Terminate TLS at the proxy/load balancer and force HTTPS redirects in production. |
 | Email provider is not live; emails are logged only | Low | Configure Resend (or SMTP) and verify the sending domain before relying on enquiry/status emails. Delivery is not claimed until the provider accepts the message. |
-| No npm lockfile; JS dependency audit unavailable | Low | Commit `package-lock.json` if Node tooling is introduced and run `npm audit` in CI. |
 | Uploaded enquiry images are stored on the public disk | Low | Keep file validation limited to images; consider private storage or malware scanning if public uploads are expanded. |
 | Rate limits are keyed mainly by IP | Low | Monitor abuse and add account/email-based limits or edge protection if traffic grows. |
 

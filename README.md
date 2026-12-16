@@ -179,6 +179,10 @@ packages need PHP 8.4.1 or newer. `vercel.json`, `.vercelignore`
 and `api/index.php` hold the deployment setup. The Vite build output is not the
 site; Laravel serves every page through `api/index.php`.
 
+The Vercel dashboard shows this function as **Node.js 24.x**. That is expected:
+`vercel-php` is a Node launcher that starts PHP 8.4 and runs `api/index.php`.
+The website is still served by Laravel, not by Node.js.
+
 Vercel project settings:
 
 - Framework Preset: **Other**
@@ -191,7 +195,9 @@ Vercel project settings:
 Add these environment variables in **Vercel → Project → Settings → Environment
 Variables** for **Production and Preview** (never commit them):
 
-- `APP_KEY` — run `php artisan key:generate --show` and paste the value
+- `APP_KEY` — **required**. Without it every request returns HTTP 500.
+  Use the existing production key if you already set one. If this is the first
+  deployment, run `php artisan key:generate --show` and paste the value.
 - `APP_URL` — your Vercel address, for example `https://your-project.vercel.app`
 - `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT=6543`, `DB_DATABASE=postgres`,
   `DB_USERNAME`, `DB_PASSWORD` and `DB_SSLMODE=require` from Supabase
@@ -214,7 +220,36 @@ Supabase Storage for uploads. Do not use `public/assets/products` in production.
 
 `vercel.json` sets `APP_CONFIG_CACHE`, `APP_PACKAGES_CACHE`, `APP_SERVICES_CACHE`,
 `APP_ROUTES_CACHE`, `VIEW_COMPILED_PATH` and logs to `/tmp` or stderr, so Laravel
-does not write to the read-only deployment folder.
+does not write to the read-only deployment folder. It also sets
+`TRUSTED_PROXIES=*` and `SESSION_SECURE_COOKIE=true` so Laravel uses the HTTPS
+address and secure cookies behind the Vercel proxy.
+
+#### HTTP 500 troubleshooting
+
+A 500 on `GET /` with a stack trace that mentions `MissingAppKeyException`,
+`ResponseFactory` and `Redirector` means `APP_KEY` is missing or invalid in the
+Vercel environment. The encryption error happens first; the response factory and
+redirect errors are secondary failures while Laravel tries to render the 500
+page. Add `APP_KEY` to **Production and Preview**, then redeploy.
+
+If `APP_KEY` is set, check the database variables. Without `DB_CONNECTION=pgsql`
+and the `DB_*` values, Laravel falls back to SQLite and fails because Vercel has
+no writable local database file. Add the database variables, then run
+`php artisan migrate --force` from your machine against Supabase.
+
+`api/index.php` now checks `APP_KEY` and the database configuration before
+Laravel boots. If one is missing, it returns a clear configuration message and
+writes the exact missing variable name to the Vercel runtime log.
+
+Run the deployment check before you push:
+
+```bash
+php artisan kings:deploy-check
+```
+
+This checks PHP and extensions, `APP_KEY`, environment settings, writable view
+and cache paths, the database connection and required tables, and the
+`vercel.json` runtime settings. It does not change any data.
 
 ## GitHub
 

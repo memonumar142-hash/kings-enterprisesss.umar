@@ -5,5 +5,9 @@
 /.env.*
 /database/*.sqlite
 /database/*.sqlite-journal
+/bootstrap/cache/*.php
+/storage/framework/views/*
+/storage/framework/sessions/*
+/storage/framework/cache/*
 /storage/logs/*
 /.phpunit.result.cache

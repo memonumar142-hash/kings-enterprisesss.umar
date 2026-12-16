@@ -22,6 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
 
+        // Vercel ends HTTPS at its edge. vercel.json sets TRUSTED_PROXIES=* so
+        // Laravel reads the forwarded host and protocol, generates https://
+        // links and sends secure cookies. Local requests do not trust proxies.
+        $trustedProxies = env('TRUSTED_PROXIES');
+
+        if (is_string($trustedProxies) && $trustedProxies !== '') {
+            $middleware->trustProxies(at: $trustedProxies);
+        }
+
         // Payment webhooks carry their own signed proof. They cannot send a
         // CSRF token.
         $middleware->validateCsrfTokens(except: [

@@ -251,6 +251,40 @@ This checks PHP and extensions, `APP_KEY`, environment settings, writable view
 and cache paths, the database connection and required tables, and the
 `vercel.json` runtime settings. It does not change any data.
 
+## Render (Docker)
+
+The project includes a production Docker image for Render:
+
+- `Dockerfile` — Node 24 builds the Vite assets, Composer installs production dependencies, and FrankenPHP (PHP 8.4 with Caddy) serves `public/`.
+- `Caddyfile` — listens on `0.0.0.0` using Render's `PORT` value (default `10000`) and uses `/app/public` as the web root.
+- `docker-entrypoint.sh` — checks that `storage`, `bootstrap/cache` and `APP_KEY` are ready, then links `public/storage` and starts the server as `www-data`.
+- `.dockerignore` — keeps `.env`, local databases, `vendor`, `node_modules`, tests and local build files out of the image.
+
+Render setup:
+
+1. In Render, create a **Web Service** from this repository.
+2. Choose **Docker** as the runtime and set the Dockerfile path to `./Dockerfile`.
+3. Set the health check path to `/up`.
+4. Add environment variables for **Production**:
+   - `APP_KEY` — required. Use the existing production key, or run `php artisan key:generate --show` and paste the value.
+   - `APP_URL` — your Render URL, for example `https://your-service.onrender.com`.
+   - `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` and `DB_SSLMODE=require` from Supabase PostgreSQL or Render PostgreSQL. Render's external URL can alternatively be supplied as `DB_URL`.
+   - Optional: `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, Supabase Storage/Auth keys, Resend email keys and payment keys as described above.
+   - `APP_ENV=production` and `APP_DEBUG=false` are set by the Dockerfile. Override them only when needed.
+5. Let the first deploy finish, then open the Render **Shell** and run `php artisan migrate --force` once. Migrations do not run automatically at container start and do not delete existing data.
+6. Check `php artisan kings:deploy-check` in the Shell if a page returns HTTP 500.
+
+The container listens on `$PORT` (Render sets this automatically), binds all interfaces, and trusts Render's proxy headers through `TRUSTED_PROXIES=*`. Render's container filesystem is temporary: uploaded files need Supabase Storage, or a persistent disk attached at `/app/storage`. The database must be external (Supabase or Render PostgreSQL) so records survive redeploys.
+
+Test the image locally when Docker is installed:
+
+```bash
+docker build -t kings-enterprises .
+docker run --rm -p 10000:10000 -e PORT=10000 -e APP_KEY=base64:your_key_here kings-enterprises
+```
+
+The existing Vercel files (`vercel.json`, `api/index.php`, `.vercelignore`) stay in the repository and are not changed by the Docker setup.
+
 ## GitHub
 
 The website is one Git repository. To publish a change:

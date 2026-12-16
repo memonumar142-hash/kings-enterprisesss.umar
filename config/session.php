@@ -170,7 +170,7 @@ return [
     */
 
     // Send the session cookie over HTTPS only when the site runs on HTTPS.
-    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL', ''), 'https://') || (string) env('VERCEL_URL', '') !== ''),
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL', ''), 'https://') || (string) env('RENDER_EXTERNAL_URL', '') !== '' || (string) env('VERCEL_URL', '') !== ''),
 
     /*
     |--------------------------------------------------------------------------

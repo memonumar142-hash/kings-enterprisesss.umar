@@ -177,9 +177,24 @@ What the code does:
 
 ### Vercel
 
-Laravel needs PHP. Vercel does not run PHP on its own; a community runtime
-(`vercel-php`) is needed. Use Supabase for every file and every row, so nothing
-depends on the server disk. Do not use `public/assets/products` in production.
+Laravel needs PHP. Vercel does not run PHP on its own; the project uses the
+community runtime `vercel-php@0.7.4` (PHP 8.3). `vercel.json`, `.vercelignore`
+and `api/index.php` hold the deployment setup. The Vite build output is not the
+site; Laravel serves every page through `api/index.php`.
+
+Add these environment variables in **Vercel → Project → Settings → Environment
+Variables** (never commit them):
+
+- `APP_KEY` — run `php artisan key:generate --show` and paste the value
+- `APP_URL` — your Vercel address, for example `https://your-project.vercel.app`
+- `DB_CONNECTION=pgsql` and the `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
+  `DB_USERNAME` and `DB_PASSWORD` values from Supabase (Project Settings → Database)
+- Optional: `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, Supabase storage keys
+
+Vercel's disk is read-only and temporary, so the local SQLite file cannot be
+used there. Use the Supabase PostgreSQL database and run `php artisan migrate`
+against it from your machine. Use Supabase Storage for uploads. Do not use
+`public/assets/products` in production.
 
 ## GitHub
 

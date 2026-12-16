@@ -178,7 +178,8 @@ What the code does:
 ### Vercel
 
 Laravel needs PHP. Vercel does not run PHP on its own; the project uses the
-community runtime `vercel-php@0.7.4` (PHP 8.3). `vercel.json`, `.vercelignore`
+community runtime `vercel-php@0.8.0` (PHP 8.4). The locked Symfony 8.2
+packages need PHP 8.4.1 or newer. `vercel.json`, `.vercelignore`
 and `api/index.php` hold the deployment setup. The Vite build output is not the
 site; Laravel serves every page through `api/index.php`.
 

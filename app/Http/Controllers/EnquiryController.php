@@ -6,6 +6,7 @@ use App\Models\Enquiry;
 use App\Models\Institution;
 use App\Services\Email\EmailService;
 use App\Services\NotificationService;
+use App\Support\QuoteContact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,7 @@ class EnquiryController extends Controller
             'preselectedUniform' => array_key_exists((string) $request->query('uniform'), $uniformCategories)
                 ? $request->query('uniform')
                 : null,
+            'quoteContact' => QuoteContact::fromRequest($request),
         ]);
     }
 
@@ -162,6 +164,7 @@ class EnquiryController extends Controller
             'categories' => $categories,
             'preselectedCategory' => $preselectedCategory,
             'preselectedLine' => $preselectedLine,
+            'quoteContact' => QuoteContact::fromRequest($request),
         ]);
     }
 

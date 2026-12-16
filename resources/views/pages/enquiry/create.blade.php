@@ -22,8 +22,13 @@
 
     <section class="section section--warm">
         <div class="container">
+            @include('partials.quote-contact-panel', [
+                'quoteContact' => $quoteContact,
+                'formDescription' => 'Prefer to write in detail? Open the enquiry form below and share your name, organisation, phone number, email, service category, quantity, requirements and preferred measurement date.',
+            ])
+
             <div class="booking-shell">
-                <div class="form-card">
+                <div class="form-card" id="quote-form">
                     @if ($errors->any())
                         <div class="alert alert--error" role="alert">
                             <x-icon name="alert" />

@@ -536,6 +536,23 @@
         }
     }
 
+    /* ---------------- Quote contact panel ---------------- */
+    document.querySelectorAll('[data-quote-contact]').forEach((panel) => {
+        const base = panel.getAttribute('data-wa-base');
+        const message = panel.querySelector('[data-quote-message]');
+        const whatsappLink = panel.querySelector('[data-quote-whatsapp]');
+
+        if (!base || !message || !whatsappLink) return;
+
+        const syncWhatsAppLink = () => {
+            const text = message.value.trim();
+            whatsappLink.href = base + (text ? '?text=' + encodeURIComponent(text) : '');
+        };
+
+        message.addEventListener('input', syncWhatsAppLink);
+        syncWhatsAppLink();
+    });
+
     /* ---------------- Booking reference copy ---------------- */
     document.querySelectorAll('[data-copy]').forEach((button) => {
         button.addEventListener('click', async () => {

@@ -7,8 +7,11 @@ use App\Models\AuditLog;
 use App\Models\ShopOrder;
 use App\Services\Email\EmailService;
 use App\Services\OrderNotifier;
+use App\Services\PdfService;
+use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -75,6 +78,17 @@ class ShopOrderController extends Controller
         return view('admin.shop-orders.show', [
             'order' => $shopOrder->load(['items', 'history.admin', 'payments']),
         ]);
+    }
+
+    public function invoice(ShopOrder $shopOrder, PdfService $pdf): Response
+    {
+        $shopOrder->load(['items.product.images', 'payments']);
+
+        return $pdf->render(
+            'pdf.shop-order-invoice',
+            ['order' => $shopOrder, 'site' => new Site()],
+            'invoice-'.$shopOrder->invoiceNumber().'.pdf'
+        );
     }
 
     public function updateStatus(Request $request, ShopOrder $shopOrder, OrderNotifier $notifier): RedirectResponse

@@ -1,10 +1,9 @@
 @php
     $footerServices = collect([
-        ['label' => 'School Uniforms', 'url' => route('services.school')],
-        ['label' => 'Complete School Uniform Setup', 'url' => route('services.show', 'complete-school-uniform-setup')],
+        ['label' => 'School Uniform Tailoring', 'url' => route('services.school')],
+        ['label' => 'Hotel Staff Uniform Tailoring', 'url' => route('services.hotel')],
+        ['label' => 'Hospital Staff Uniform Tailoring', 'url' => route('services.hospital')],
         ['label' => 'Corporate Staff Uniforms', 'url' => route('services.corporate')],
-        ['label' => 'Hotel Staff Uniforms', 'url' => route('services.hotel')],
-        ['label' => 'Hospital Staff Uniforms', 'url' => route('services.hospital')],
         ['label' => 'Custom Tailored Suits', 'url' => route('services.suits')],
         ['label' => 'Petrol Pump Uniforms', 'url' => route('fuel.index')],
     ]);
@@ -50,9 +49,10 @@
                     <li><a href="{{ route('about') }}">About Us</a></li>
                     <li><a href="{{ route('gallery') }}">Gallery</a></li>
                     <li><a href="{{ route('appointments.create') }}">Book Appointment</a></li>
+                    <li><a href="{{ route('enquiry.create') }}">Service Enquiry</a></li>
                     <li><a href="{{ route('quotes.create') }}">Request a Quotation</a></li>
-                    <li><a href="{{ route('cart.index') }}">Shopping Cart</a></li>
                     <li><a href="{{ route('track.index') }}">Track Order</a></li>
+                    <li><a href="{{ route('faq') }}">FAQ</a></li>
                     <li><a href="{{ route('contact') }}">Contact Us</a></li>
                     <li><a href="{{ route('legal.appointments') }}">Appointment Policy</a></li>
                 </ul>
@@ -79,8 +79,12 @@
                     </a>
                     <a href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
                         <x-icon name="whatsapp" />
-                        <span>Chat on WhatsApp</span>
+                        <span>WhatsApp Enquiry</span>
                     </a>
+                </div>
+                <div class="btn-row" style="margin-top:16px">
+                    <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phonePrimary()) }}"><x-icon name="phone" /> Call Now</a>
+                    <a class="btn btn--outline-light btn--sm" href="mailto:{{ $site->email() }}"><x-icon name="mail" /> Email Us</a>
                 </div>
             </div>
         </div>

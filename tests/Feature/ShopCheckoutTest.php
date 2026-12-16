@@ -161,7 +161,7 @@ class ShopCheckoutTest extends TestCase
         $this->assertStringContainsString('Cash on Delivery', $html);
         $this->assertStringContainsString('Test Buyer', $html);
         $this->assertStringContainsString('+91 9975165154', $html);
-        $this->assertStringContainsString('+91 832 942 1941', $html);
+        $this->assertStringContainsString('+91 8329421941', $html);
         $this->assertStringContainsString('naved.kings5154@gmail.com', $html);
     }
 

@@ -20,7 +20,7 @@
                 <a class="list-row" href="{{ route('account.enquiries.show', $enquiry) }}">
                     <div class="stretch">
                         <strong>{{ $enquiry->name }} · {{ $enquiry->reference }}</strong>
-                        <small>{{ $enquiry->quantity }} items · {{ $enquiry->created_at->format('d M Y') }}</small>
+                        <small>{{ $enquiry->collectionLabel() ? $enquiry->collectionLabel().' · ' : '' }}{{ $enquiry->quantity }} items · {{ $enquiry->created_at->format('d M Y') }}</small>
                     </div>
                     <span class="badge badge--{{ $enquiry->status }}">{{ $enquiry->statusLabel() }}</span>
                 </a>

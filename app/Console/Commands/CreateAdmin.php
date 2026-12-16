@@ -45,6 +45,7 @@ class CreateAdmin extends Command
                 'name' => $name,
                 'password' => Hash::make($password),
                 'is_admin' => true,
+                'role' => User::ROLE_ADMIN,
             ]
         );
 

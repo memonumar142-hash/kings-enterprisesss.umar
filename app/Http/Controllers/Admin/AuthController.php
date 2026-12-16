@@ -18,7 +18,7 @@ class AuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
-        if (auth()->check() && auth()->user()->is_admin) {
+        if (auth()->check() && auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -77,11 +77,14 @@ class AuthController extends Controller
                 return null;
             }
 
-            return User::query()->where('is_admin', true)->orderBy('id')->first();
+            return User::query()
+                ->where(fn ($query) => $query->where('is_admin', true)->orWhere('role', User::ROLE_ADMIN))
+                ->orderBy('id')
+                ->first();
         }
 
         return User::query()
-            ->where('is_admin', true)
+            ->where(fn ($query) => $query->where('is_admin', true)->orWhere('role', User::ROLE_ADMIN))
             ->orderBy('id')
             ->get()
             ->first(fn (User $user) => Hash::check($password, $user->password));

@@ -36,6 +36,12 @@
                         <div class="review-row"><dt>Status</dt><dd><span class="badge badge--new">New enquiry</span></dd></div>
                         <div class="review-row"><dt>Organisation</dt><dd>{{ $enquiry->name }} ({{ $enquiry->categoryLabel() }})</dd></div>
                         <div class="review-row"><dt>Uniform category</dt><dd>{{ config('kings.uniform_categories')[$enquiry->uniform_category] ?? $enquiry->uniform_category }}</dd></div>
+                        @if ($enquiry->collectionLabel())
+                            <div class="review-row"><dt>Product collection</dt><dd>{{ $enquiry->collectionLabel() }}</dd></div>
+                        @endif
+                        @if ($enquiry->product_name)
+                            <div class="review-row"><dt>Product</dt><dd>{{ $enquiry->product_name }}</dd></div>
+                        @endif
                         <div class="review-row"><dt>Estimated quantity</dt><dd>{{ $enquiry->quantity }}</dd></div>
                         @if ($enquiry->fabric)
                             <div class="review-row"><dt>Preferred fabric</dt><dd>{{ $enquiry->fabric }}</dd></div>

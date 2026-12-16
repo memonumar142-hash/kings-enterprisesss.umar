@@ -133,7 +133,7 @@ return [
 
     'business' => [
         'phone_primary' => '+91 9975165154',
-        'phone_secondary' => '+91 832 942 1941',
+        'phone_secondary' => '+91 8329421941',
         'email' => 'naved.kings5154@gmail.com',
     ],
 

@@ -14,8 +14,8 @@ class Invoice extends Model
     protected $fillable = [
         'number', 'public_token', 'user_id', 'order_id', 'quotation_id',
         'customer_name', 'phone', 'email', 'organisation', 'address',
-        'invoice_date', 'due_date', 'payment_status', 'subtotal', 'discount',
-        'tax_rate', 'tax_amount', 'additional_charges', 'total', 'amount_paid', 'notes',
+        'invoice_date', 'due_date', 'payment_status', 'payment_method', 'subtotal', 'discount',
+        'delivery_charge', 'tax_rate', 'tax_amount', 'additional_charges', 'total', 'amount_paid', 'notes',
     ];
 
     protected function casts(): array
@@ -25,6 +25,7 @@ class Invoice extends Model
             'due_date' => 'date',
             'subtotal' => 'decimal:2',
             'discount' => 'decimal:2',
+            'delivery_charge' => 'decimal:2',
             'tax_rate' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'additional_charges' => 'decimal:2',
@@ -58,6 +59,16 @@ class Invoice extends Model
         return config('kings.payment_statuses')[$this->payment_status] ?? Str::headline($this->payment_status);
     }
 
+    public function paymentMethodLabel(): string
+    {
+        if (! $this->payment_method) {
+            return 'Not recorded';
+        }
+
+        return config('kings.invoice_payment_methods.'.$this->payment_method)
+            ?? Str::headline($this->payment_method);
+    }
+
     public function balance(): float
     {
         return max(0, round((float) $this->total - (float) $this->amount_paid, 2));
@@ -70,6 +81,9 @@ class Invoice extends Model
 
     public function recalculate(): void
     {
+        $delivery = round(max(0, (float) $this->delivery_charge), 2);
+        $additional = round(max(0, (float) $this->additional_charges), 2);
+
         $totals = app(QuotationCalculator::class)->calculate(
             $this->items->map(fn (InvoiceItem $item) => [
                 'quantity' => $item->quantity,
@@ -77,8 +91,13 @@ class Invoice extends Model
             ])->all(),
             (float) $this->discount,
             (float) $this->tax_rate,
-            (float) $this->additional_charges,
+            $additional + $delivery,
         );
+
+        // The calculator receives both charges together. Keep the invoice
+        // columns separate so the PDF can print delivery on its own line.
+        $totals['delivery_charge'] = $delivery;
+        $totals['additional_charges'] = $additional;
 
         $this->forceFill($totals)->save();
     }

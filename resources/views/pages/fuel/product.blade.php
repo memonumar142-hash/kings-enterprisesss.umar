@@ -5,6 +5,7 @@
 
 @php
     $photos = $product->photoUrls();
+    $enquiryCollection = $product->collection === 'winter' ? 'winter' : ($company['slug'] === 'indianoil' ? 'iocl' : $company['slug']);
     $whatsappMessage = \App\Services\WhatsAppMessage::build([
         'service' => $product->name,
         'organisation' => $company['name'].' ('.$company['legal_name'].')',
@@ -133,14 +134,19 @@
                     @endif
 
                     <div class="btn-row mt-md">
-                        <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'product' => $product->name, 'company' => $company['name']]) }}">Request a Quote</a>
+                        <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $enquiryCollection, 'product' => $product->name, 'company' => $company['name']]) }}">Request a Quote</a>
                         <a class="btn btn--outline" href="{{ $site->whatsappUrl($whatsappMessage) }}" target="_blank" rel="noopener">
                             <x-icon name="whatsapp" />
                             Enquire on WhatsApp
                         </a>
+                        <a class="btn btn--outline" href="{{ phone_tel($site->phonePrimary()) }}">
+                            <x-icon name="phone" />
+                            Call {{ $site->phonePrimary() }}
+                        </a>
                     </div>
 
                     <p class="small mt-sm">
+                        Your product enquiry includes <strong>{{ $product->name }}</strong> and the <strong>{{ $company['name'] }}</strong> collection.
                         @if ($product->hasPrice())
                             Price is for the garment. Delivery is shown at checkout. Need a bulk quantity or a different fabric? Request a quotation.
                         @else

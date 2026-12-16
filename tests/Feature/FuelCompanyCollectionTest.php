@@ -36,7 +36,7 @@ class FuelCompanyCollectionTest extends TestCase
         $response->assertSee('Hindustan Petroleum Corporation Limited');
         $response->assertSee('Bharat Petroleum Corporation Limited');
         $response->assertSee('Indian Oil Corporation Limited');
-        $response->assertSee('Mahanagar Gas Limited');
+        $response->assertSee('Maharashtra Natural Gas Limited');
         $response->assertSee('New collection coming soon');
     }
 

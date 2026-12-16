@@ -77,6 +77,16 @@
                     <label for="due_date">Due date</label>
                     <input class="input" type="date" id="due_date" name="due_date" value="{{ old('due_date', optional($invoice->due_date)->format('Y-m-d')) }}">
                 </div>
+                <div class="field">
+                    <label for="payment_method">Payment method</label>
+                    <select class="select" id="payment_method" name="payment_method">
+                        <option value="">Not recorded</option>
+                        @foreach (config('kings.invoice_payment_methods') as $key => $label)
+                            <option value="{{ $key }}" @selected(old('payment_method', $invoice->payment_method) === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <span class="hint">Printed on the invoice. Leave blank if the method is not known.</span>
+                </div>
             </div>
         </div>
 
@@ -127,11 +137,16 @@
                         <input class="input totals-input" type="number" step="0.01" id="discount" name="discount" value="{{ old('discount', $invoice->discount ?? 0) }}" min="0">
                     </div>
                     <div class="field">
-                        <label for="tax_rate">Tax rate (%)</label>
-                        <input class="input totals-input" type="number" step="0.01" id="tax_rate" name="tax_rate" value="{{ old('tax_rate', $invoice->tax_rate ?? 0) }}" min="0" max="100">
+                        <label for="delivery_charge">Delivery charges (₹)</label>
+                        <input class="input totals-input" type="number" step="0.01" id="delivery_charge" name="delivery_charge" value="{{ old('delivery_charge', $invoice->delivery_charge ?? 0) }}" min="0">
                     </div>
                     <div class="field">
-                        <label for="additional_charges">Additional charges (₹)</label>
+                        <label for="tax_rate">Tax rate (%)</label>
+                        <input class="input totals-input" type="number" step="0.01" id="tax_rate" name="tax_rate" value="{{ old('tax_rate', $invoice->tax_rate ?? 0) }}" min="0" max="100">
+                        <span class="hint">Tax is printed only when a rate is set. No GST number is stored.</span>
+                    </div>
+                    <div class="field">
+                        <label for="additional_charges">Other charges (₹)</label>
                         <input class="input totals-input" type="number" step="0.01" id="additional_charges" name="additional_charges" value="{{ old('additional_charges', $invoice->additional_charges ?? 0) }}" min="0">
                     </div>
                     <div class="field">
@@ -142,6 +157,7 @@
                 <dl class="detail-list">
                     <div class="detail-row"><dt>Subtotal</dt><dd id="previewSubtotal">{{ money_inr(0) }}</dd></div>
                     <div class="detail-row"><dt>Discount</dt><dd id="previewDiscount">{{ money_inr(0) }}</dd></div>
+                    <div class="detail-row"><dt>Delivery charges</dt><dd id="previewDelivery">{{ money_inr(0) }}</dd></div>
                     <div class="detail-row"><dt>Tax</dt><dd id="previewTax">{{ money_inr(0) }}</dd></div>
                     <div class="detail-row"><dt>Total</dt><dd><strong id="previewTotal">{{ money_inr(0) }}</strong></dd></div>
                 </dl>
@@ -193,14 +209,16 @@
                 });
 
                 const discount = Math.min(parseFloat(document.getElementById('discount').value) || 0, subtotal);
+                const delivery = parseFloat(document.getElementById('delivery_charge').value) || 0;
                 const additional = parseFloat(document.getElementById('additional_charges').value) || 0;
                 const taxRate = Math.max(0, parseFloat(document.getElementById('tax_rate').value) || 0);
-                const taxable = subtotal - discount + additional;
+                const taxable = subtotal - discount + delivery + additional;
                 const tax = Math.round(taxable * taxRate) / 100;
                 const total = taxable + tax;
 
                 document.getElementById('previewSubtotal').textContent = subtotal.toFixed(2);
                 document.getElementById('previewDiscount').textContent = discount.toFixed(2);
+                document.getElementById('previewDelivery').textContent = delivery.toFixed(2);
                 document.getElementById('previewTax').textContent = tax.toFixed(2);
                 document.getElementById('previewTotal').textContent = total.toFixed(2);
             }

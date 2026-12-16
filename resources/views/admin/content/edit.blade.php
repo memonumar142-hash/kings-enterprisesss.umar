@@ -32,7 +32,7 @@
 
                 <div class="field @error('business_phone_secondary') has-error @enderror">
                     <label for="business_phone_secondary">Secondary phone</label>
-                    <input class="input" type="text" id="business_phone_secondary" name="business_phone_secondary" value="{{ $value('business_phone_secondary', '+91 832 942 1941') }}" maxlength="30">
+                    <input class="input" type="text" id="business_phone_secondary" name="business_phone_secondary" value="{{ $value('business_phone_secondary', '+91 8329421941') }}" maxlength="30">
                     @error('business_phone_secondary') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
@@ -51,7 +51,7 @@
 
                 <div class="field field--full @error('business_address') has-error @enderror">
                     <label for="business_address">Shop address</label>
-                    <textarea class="textarea" id="business_address" name="business_address" rows="2" maxlength="500" required>{{ $value('business_address', 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra, India – 411048.') }}</textarea>
+                    <textarea class="textarea" id="business_address" name="business_address" rows="2" maxlength="500" required>{{ $value('business_address', 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra – 411048.') }}</textarea>
                     @error('business_address') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 

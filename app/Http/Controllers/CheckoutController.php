@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerAddress;
 use App\Models\ShopOrder;
 use App\Models\ShopOrderItem;
 use App\Models\ShopPayment;
@@ -34,6 +35,8 @@ class CheckoutController extends Controller
             'deliveryFee' => $deliveryFee,
             'total' => round($subtotal + $deliveryFee, 2),
             'user' => $request->user(),
+            'savedAddresses' => $request->user()?->addresses()
+                ->orderByDesc('is_default')->orderByDesc('id')->get() ?? collect(),
             'paymentMethods' => $payments->methods(),
             'sandbox' => $payments->sandbox(),
         ]);
@@ -63,6 +66,8 @@ class CheckoutController extends Controller
             'state' => ['required', 'string', 'min:2', 'max:100'],
             'pincode' => ['required', 'regex:/^[1-9][0-9]{5}$/'],
             'instructions' => ['nullable', 'string', 'max:500'],
+            'save_address' => ['nullable', 'boolean'],
+            'address_label' => ['nullable', 'string', 'max:40'],
             'payment_method' => ['required', Rule::in($payments->enabledKeys())],
         ], [
             'phone.regex' => 'Enter a valid Indian mobile number, for example 9975165154.',
@@ -135,6 +140,7 @@ class CheckoutController extends Controller
         session(['shop_order_refs' => array_values(array_unique($references))]);
 
         $cart->clear();
+        $this->saveCustomerAddress($request, $data);
         $payment = $order->payments()->latest('id')->firstOrFail();
 
         // Online orders wait for a gateway-verified payment before the
@@ -148,6 +154,40 @@ class CheckoutController extends Controller
         return redirect()
             ->route('shop-orders.confirmation', $order)
             ->with('shop_status', 'Your order has been placed and sent to our team.');
+    }
+
+    /** Save the checked-out address to the signed-in customer's address book. */
+    protected function saveCustomerAddress(Request $request, array $data): void
+    {
+        $user = $request->user();
+
+        if (! $user || ! $request->boolean('save_address')) {
+            return;
+        }
+
+        $exists = $user->addresses()
+            ->where('house_number', $data['house_number'])
+            ->where('street_area', $data['street_area'])
+            ->where('city', $data['city'])
+            ->where('pincode', $data['pincode'])
+            ->exists();
+
+        if ($exists) {
+            return;
+        }
+
+        $user->addresses()->create([
+            'label' => ($data['address_label'] ?? '') !== '' ? $data['address_label'] : 'Home',
+            'customer_name' => $data['customer_name'],
+            'phone' => $data['phone'],
+            'house_number' => $data['house_number'],
+            'street_area' => $data['street_area'],
+            'city' => $data['city'],
+            'state' => $data['state'],
+            'pincode' => $data['pincode'],
+            'instructions' => $data['instructions'] ?? null,
+            'is_default' => $user->addresses()->count() === 0,
+        ]);
     }
 
     /** Keep the last ten digits of an Indian number. */

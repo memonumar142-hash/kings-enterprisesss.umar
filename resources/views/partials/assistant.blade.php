@@ -6,6 +6,7 @@
         'Do you supply MNGL uniforms?',
         'Show me the winter collection.',
         'I want a bulk order quotation.',
+        'What are your frequently asked questions?',
         'How can I contact you?',
         'I want to book a measurement.',
     ];
@@ -41,7 +42,7 @@
 
         <form class="assistant__form" data-assistant-form>
             <label class="visually-hidden" for="assistantInput">Type your question for the Kings AI Assistant</label>
-            <input id="assistantInput" type="text" name="message" placeholder="Ask about uniforms, booking or contact…" maxlength="500" autocomplete="off" data-assistant-input>
+            <input id="assistantInput" type="text" name="message" placeholder="Ask about uniforms, quotations, booking or contact…" maxlength="500" autocomplete="off" data-assistant-input>
             <button type="submit" aria-label="Send message">
                 <x-icon name="send" />
             </button>
@@ -57,4 +58,5 @@
 
 <a class="wa-float" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener" aria-label="Chat with Kings Enterprises on WhatsApp">
     <x-icon name="whatsapp" />
+    <span>WhatsApp Enquiry</span>
 </a>

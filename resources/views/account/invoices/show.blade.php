@@ -35,8 +35,11 @@
         <dl class="detail-list" style="margin-top:12px">
             <div class="detail-row"><dt>Subtotal</dt><dd>{{ money_inr($invoice->subtotal) }}</dd></div>
             <div class="detail-row"><dt>Discount</dt><dd>− {{ money_inr($invoice->discount) }}</dd></div>
-            <div class="detail-row"><dt>Additional charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
-            <div class="detail-row"><dt>Tax</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+            <div class="detail-row"><dt>Delivery charges</dt><dd>{{ money_inr($invoice->delivery_charge) }}</dd></div>
+            <div class="detail-row"><dt>Other charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
+            @if ((float) $invoice->tax_amount > 0 || (float) $invoice->tax_rate > 0)
+                <div class="detail-row"><dt>Tax ({{ rtrim(rtrim(number_format((float) $invoice->tax_rate, 2), '0'), '.') }}%)</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+            @endif
             <div class="detail-row"><dt>Total</dt><dd><strong>{{ money_inr($invoice->total) }}</strong></dd></div>
             <div class="detail-row"><dt>Paid</dt><dd>{{ money_inr($invoice->amount_paid) }}</dd></div>
             <div class="detail-row"><dt>Balance</dt><dd><strong>{{ money_inr($invoice->balance()) }}</strong></dd></div>
@@ -51,7 +54,13 @@
     @endif
 
     <div class="card">
-        <p class="small">Payments are handled directly with the Kings Enterprises team. This website does not take online payments.</p>
+        <div class="card__head"><h2>Payment and order</h2></div>
+        <dl class="detail-list">
+            <div class="detail-row"><dt>Order ID</dt><dd>{{ $invoice->order?->reference ?: 'Not linked' }}</dd></div>
+            <div class="detail-row"><dt>Payment method</dt><dd>{{ $invoice->paymentMethodLabel() }}</dd></div>
+            <div class="detail-row"><dt>Payment status</dt><dd>{{ $invoice->paymentLabel() }}</dd></div>
+        </dl>
+        <p class="small">Payments are handled directly with the Kings Enterprises team. Payment status is recorded by the business.</p>
         <div class="form-actions">
             <a class="btn btn--outline btn--sm" href="{{ phone_tel($site->phonePrimary()) }}">Call the team</a>
             <a class="btn btn--outline btn--sm" href="{{ $site->whatsappUrl('Hello, this is '.auth()->user()->name.' about invoice '.$invoice->number.'.') }}" target="_blank" rel="noopener">WhatsApp</a>

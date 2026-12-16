@@ -135,7 +135,7 @@ class EmailSystemTest extends TestCase
         $this->assertSame('orders@kingsverified.test', $from);
         $this->assertStringContainsString('Verify your email address', $html);
         $this->assertStringContainsString('+91 9975165154', $html);
-        $this->assertStringContainsString('+91 832 942 1941', $html);
+        $this->assertStringContainsString('+91 8329421941', $html);
         $this->assertStringContainsString('naved.kings5154@gmail.com', $html);
 
         // The signed link in the email verifies the signed-in customer.
@@ -253,7 +253,7 @@ class EmailSystemTest extends TestCase
             ->assertOk()
             ->assertSee('Set a new password');
 
-        $this->post(route('account.password.update'), [
+        $this->post(route('account.password.reset.store'), [
             'token' => $token,
             'email' => 'asha@example.com',
             'password' => 'New-Password-2',
@@ -263,7 +263,7 @@ class EmailSystemTest extends TestCase
         $this->assertTrue(Hash::check('New-Password-2', $user->fresh()->password));
 
         // The same token cannot be used twice.
-        $this->post(route('account.password.update'), [
+        $this->post(route('account.password.reset.store'), [
             'token' => $token,
             'email' => 'asha@example.com',
             'password' => 'Another-Pass-3',
@@ -340,7 +340,7 @@ class EmailSystemTest extends TestCase
         $this->assertStringContainsString('HPCL Forecourt Shirt', $packedHtml);
         $this->assertStringContainsString('Packed', $packedHtml);
         $this->assertStringContainsString('+91 9975165154', $packedHtml);
-        $this->assertStringContainsString('+91 832 942 1941', $packedHtml);
+        $this->assertStringContainsString('+91 8329421941', $packedHtml);
         $this->assertStringContainsString('naved.kings5154@gmail.com', $packedHtml);
 
         // Repeating the same status sends no second email.

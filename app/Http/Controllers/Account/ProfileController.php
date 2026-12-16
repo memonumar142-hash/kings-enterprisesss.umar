@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Services\Email\EmailService;
+use App\Services\Email\EmailVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,9 +18,9 @@ class ProfileController extends Controller
         return view('account.profile', ['user' => auth()->user()]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, EmailService $emails, EmailVerificationService $verification): RedirectResponse
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100'],
@@ -32,9 +34,22 @@ class ProfileController extends Controller
             'phone.regex' => 'Enter a valid phone number, for example +91 9975165154.',
         ]);
 
+        $emailChanged = strcasecmp($data['email'], $user->email) !== 0;
         $user->update($data);
 
-        return back()->with('status', 'Your profile has been updated.');
+        if (! $emailChanged) {
+            return back()->with('status', 'Your profile has been updated.');
+        }
+
+        // The new address is not verified. Orders linked to the old email
+        // must not open for an address that has not been confirmed.
+        $user->forceFill(['email_verified_at' => null])->save();
+
+        $log = $verification->send($user, $emails);
+
+        $message = 'Your profile has been updated. Verify the new email address to keep email order access. '.$verification->message($log);
+
+        return back()->with('status', $message);
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -44,7 +59,8 @@ class ProfileController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        auth()->user()->update(['password' => $data['password']]);
+        $request->user()->update(['password' => $data['password']]);
+        $request->session()->regenerate();
 
         return back()->with('status', 'Your password has been changed.');
     }

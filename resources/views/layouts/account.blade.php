@@ -14,6 +14,8 @@
         ['label' => 'Feedback', 'route' => 'account.feedback.create', 'icon' => 'chat'],
         ['label' => 'Notifications', 'route' => 'account.notifications.index', 'icon' => 'info', 'count' => $unread],
         ['label' => 'Profile', 'route' => 'account.profile.edit', 'icon' => 'users'],
+        ['label' => 'Addresses', 'route' => 'account.addresses.index', 'icon' => 'map-pin'],
+        ['label' => 'Settings', 'route' => 'account.settings', 'icon' => 'settings'],
     ];
 @endphp
 

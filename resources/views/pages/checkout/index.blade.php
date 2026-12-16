@@ -46,7 +46,35 @@
                             <p class="small">Checking out as a guest. You can <a href="{{ route('account.login') }}">sign in</a> to use your saved details.</p>
                         @endauth
 
+                        @php
+                            $saved = $savedAddresses ?? collect();
+                            $defaultAddress = $saved->firstWhere('is_default', true) ?? $saved->first();
+                        @endphp
+
                         <div class="form-grid">
+                            @if (auth()->check() && $saved->isNotEmpty())
+                                <div class="field field--full">
+                                    <label for="saved_address">Use a saved delivery address</label>
+                                    <select class="select" id="saved_address">
+                                        <option value="">Enter a new address</option>
+                                        @foreach ($saved as $address)
+                                            <option value="{{ $address->id }}"
+                                                data-name="{{ $address->customer_name ?? '' }}"
+                                                data-phone="{{ $address->phone ?? '' }}"
+                                                data-house="{{ $address->house_number }}"
+                                                data-street="{{ $address->street_area }}"
+                                                data-city="{{ $address->city }}"
+                                                data-state="{{ $address->state }}"
+                                                data-pincode="{{ $address->pincode }}"
+                                                data-instructions="{{ $address->instructions ?? '' }}">
+                                                {{ $address->label }} — {{ $address->oneLine() }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="small">Pick an address to fill the fields below. You can still edit the fields.</span>
+                                </div>
+                            @endif
+
                             <div class="field @error('customer_name') has-error @enderror">
                                 <label for="customer_name">Full name <span class="req">*</span></label>
                                 <input class="input" type="text" id="customer_name" name="customer_name" value="{{ old('customer_name', $user->name ?? '') }}" required maxlength="100" autocomplete="name">
@@ -67,39 +95,53 @@
 
                             <div class="field @error('house_number') has-error @enderror">
                                 <label for="house_number">House or building number <span class="req">*</span></label>
-                                <input class="input" type="text" id="house_number" name="house_number" value="{{ old('house_number') }}" required maxlength="100" autocomplete="address-line1" placeholder="Flat 4B, Sai Residency">
+                                <input class="input" type="text" id="house_number" name="house_number" value="{{ old('house_number', $defaultAddress->house_number ?? '') }}" required maxlength="100" autocomplete="address-line1" placeholder="Flat 4B, Sai Residency">
                                 @error('house_number') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('street_area') has-error @enderror">
                                 <label for="street_area">Street and area <span class="req">*</span></label>
-                                <input class="input" type="text" id="street_area" name="street_area" value="{{ old('street_area', $user->address ?? '') }}" required maxlength="150" autocomplete="address-line2" placeholder="Kondhwa Khurd, near the main road">
+                                <input class="input" type="text" id="street_area" name="street_area" value="{{ old('street_area', $defaultAddress->street_area ?? ($user->address ?? '')) }}" required maxlength="150" autocomplete="address-line2" placeholder="Kondhwa Khurd, near the main road">
                                 @error('street_area') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('pincode') has-error @enderror">
                                 <label for="pincode">PIN code <span class="req">*</span></label>
-                                <input class="input" type="text" id="pincode" name="pincode" value="{{ old('pincode', $user->pincode ?? '') }}" required maxlength="6" inputmode="numeric" placeholder="411048" autocomplete="postal-code">
+                                <input class="input" type="text" id="pincode" name="pincode" value="{{ old('pincode', $defaultAddress->pincode ?? ($user->pincode ?? '')) }}" required maxlength="6" inputmode="numeric" placeholder="411048" autocomplete="postal-code">
                                 @error('pincode') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('city') has-error @enderror">
                                 <label for="city">City <span class="req">*</span></label>
-                                <input class="input" type="text" id="city" name="city" value="{{ old('city', $user?->city ?: 'Pune') }}" required maxlength="100" autocomplete="address-level2">
+                                <input class="input" type="text" id="city" name="city" value="{{ old('city', $defaultAddress->city ?? ($user?->city ?: 'Pune')) }}" required maxlength="100" autocomplete="address-level2">
                                 @error('city') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('state') has-error @enderror">
                                 <label for="state">State <span class="req">*</span></label>
-                                <input class="input" type="text" id="state" name="state" value="{{ old('state', 'Maharashtra') }}" required maxlength="100" autocomplete="address-level1">
+                                <input class="input" type="text" id="state" name="state" value="{{ old('state', $defaultAddress->state ?? 'Maharashtra') }}" required maxlength="100" autocomplete="address-level1">
                                 @error('state') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field field--full @error('instructions') has-error @enderror">
                                 <label for="instructions">Delivery instructions <span class="small">(optional)</span></label>
-                                <textarea class="textarea" id="instructions" name="instructions" rows="3" maxlength="500">{{ old('instructions') }}</textarea>
+                                <textarea class="textarea" id="instructions" name="instructions" rows="3" maxlength="500">{{ old('instructions', $defaultAddress->instructions ?? '') }}</textarea>
                                 @error('instructions') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
+
+                            @auth
+                                <div class="field field--full">
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" name="save_address" value="1" @checked(old('save_address', true))>
+                                        Save this address to my account
+                                    </label>
+                                </div>
+                                <div class="field">
+                                    <label for="address_label">Address label <span class="small">(optional)</span></label>
+                                    <input class="input" type="text" id="address_label" name="address_label" value="{{ old('address_label', $defaultAddress->label ?? 'Home') }}" maxlength="40" placeholder="Home, Office, Shop">
+                                    @error('address_label') <span class="error-text">{{ $message }}</span> @enderror
+                                </div>
+                            @endauth
                         </div>
 
                         <h3 class="mt-lg">Payment method</h3>
@@ -173,3 +215,30 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            var select = document.getElementById('saved_address');
+            if (!select) return;
+            select.addEventListener('change', function () {
+                var option = select.options[select.selectedIndex];
+                if (!option || !option.value) return;
+                var map = {
+                    customer_name: option.dataset.name,
+                    phone: option.dataset.phone,
+                    house_number: option.dataset.house,
+                    street_area: option.dataset.street,
+                    city: option.dataset.city,
+                    state: option.dataset.state,
+                    pincode: option.dataset.pincode,
+                    instructions: option.dataset.instructions
+                };
+                Object.keys(map).forEach(function (name) {
+                    var field = document.getElementById(name);
+                    if (field && map[name]) field.value = map[name];
+                });
+            });
+        })();
+    </script>
+@endpush

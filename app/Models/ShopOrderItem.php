@@ -26,6 +26,23 @@ class ShopOrderItem extends Model
         return $this->belongsTo(ShopOrder::class, 'shop_order_id');
     }
 
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(CompanyProduct::class, 'company_product_id');
+    }
+
+    /** The cover photo, or the first gallery photo, when one exists. */
+    public function photoPath(): ?string
+    {
+        $product = $this->product;
+
+        if (! $product) {
+            return null;
+        }
+
+        return $product->image_path ?: $product->images->first()?->image_path;
+    }
+
     public function companyName(): string
     {
         return config('fuel_companies.companies.'.$this->company.'.name')

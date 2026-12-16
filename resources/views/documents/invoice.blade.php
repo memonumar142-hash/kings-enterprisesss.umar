@@ -38,6 +38,8 @@
         @if ($invoice->due_date)
             <p><strong>Due date:</strong> {{ $invoice->due_date->format('d M Y') }}</p>
         @endif
+        <p><strong>Order ID:</strong> {{ $invoice->order?->reference ?: 'Not linked' }}</p>
+        <p><strong>Payment method:</strong> {{ $invoice->paymentMethodLabel() }}</p>
     </div>
 
     <h2>Items</h2>
@@ -60,8 +62,11 @@
     <dl class="detail-list document-totals">
         <div class="detail-row"><dt>Subtotal</dt><dd>{{ money_inr($invoice->subtotal) }}</dd></div>
         <div class="detail-row"><dt>Discount</dt><dd>− {{ money_inr($invoice->discount) }}</dd></div>
-        <div class="detail-row"><dt>Additional charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
-        <div class="detail-row"><dt>Tax</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+        <div class="detail-row"><dt>Delivery charges</dt><dd>{{ money_inr($invoice->delivery_charge) }}</dd></div>
+        <div class="detail-row"><dt>Other charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
+        @if ((float) $invoice->tax_amount > 0 || (float) $invoice->tax_rate > 0)
+            <div class="detail-row"><dt>Tax ({{ rtrim(rtrim(number_format((float) $invoice->tax_rate, 2), '0'), '.') }}%)</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+        @endif
         <div class="detail-row"><dt>Total</dt><dd><strong>{{ money_inr($invoice->total) }}</strong></dd></div>
         <div class="detail-row"><dt>Paid</dt><dd>{{ money_inr($invoice->amount_paid) }}</dd></div>
         <div class="detail-row"><dt>Balance</dt><dd><strong>{{ money_inr($invoice->balance()) }}</strong></dd></div>
@@ -72,5 +77,5 @@
         <p class="small">{!! nl2br(e($invoice->notes)) !!}</p>
     @endif
 
-    <p class="small" style="margin-top:24px">Payments are handled directly with Kings Enterprises. No online payment is taken on this website. The payment status shown is recorded by the business.</p>
+    <p class="small" style="margin-top:24px">Payments are handled directly with Kings Enterprises. The payment status shown is recorded by the business.</p>
 @endsection

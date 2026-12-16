@@ -16,6 +16,7 @@ class SitemapController extends Controller
             ['loc' => route('gallery'), 'priority' => '0.7'],
             ['loc' => route('appointments.create'), 'priority' => '0.9'],
             ['loc' => route('quotes.create'), 'priority' => '0.9'],
+            ['loc' => route('enquiry.create'), 'priority' => '0.9'],
             ['loc' => route('contact'), 'priority' => '0.8'],
             ['loc' => route('legal.privacy'), 'priority' => '0.3'],
             ['loc' => route('legal.terms'), 'priority' => '0.3'],
@@ -27,6 +28,10 @@ class SitemapController extends Controller
 
         foreach (config('fuel_companies.companies') as $slug => $company) {
             $urls[] = ['loc' => route('fuel.show', $slug), 'priority' => '0.7'];
+        }
+
+        foreach (config('kings.service_lines') as $line) {
+            $urls[] = ['loc' => route('services.show', $line['slug']), 'priority' => '0.85'];
         }
 
         foreach (Service::active()->get() as $service) {

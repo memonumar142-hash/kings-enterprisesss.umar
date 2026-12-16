@@ -30,7 +30,7 @@ class PublicDocumentController extends Controller
     public function invoice(string $token): View
     {
         $invoice = Invoice::where('public_token', $token)->firstOrFail();
-        $invoice->load('items');
+        $invoice->load(['items', 'order']);
 
         return view('documents.invoice', compact('invoice'));
     }
@@ -38,7 +38,7 @@ class PublicDocumentController extends Controller
     public function invoicePdf(string $token, PdfService $pdf): Response
     {
         $invoice = Invoice::where('public_token', $token)->firstOrFail();
-        $invoice->load('items');
+        $invoice->load(['items', 'order']);
 
         return $pdf->render('pdf.invoice', ['invoice' => $invoice, 'site' => new Site()], 'invoice-'.$invoice->number.'.pdf');
     }

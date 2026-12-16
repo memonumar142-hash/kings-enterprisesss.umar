@@ -91,6 +91,7 @@
                 @endif
 
                 <div class="btn-row mt-md">
+                    <a class="btn btn--gold" href="{{ route('shop-orders.invoice', $order) }}" target="_blank" rel="noopener">Download invoice</a>
                     <a class="btn btn--outline" href="{{ route('track.show', $order) }}">Tracking page</a>
                     <a class="btn btn--outline" href="{{ route('shop-orders.index') }}">All orders</a>
                 </div>

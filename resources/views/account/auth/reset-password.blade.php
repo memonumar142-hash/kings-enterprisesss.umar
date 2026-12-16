@@ -8,7 +8,7 @@
         <h1>Set a new password</h1>
         <p>Choose a password with at least 8 characters. The reset link works once.</p>
 
-        <form method="POST" action="{{ route('account.password.update') }}" class="account-auth__form">
+        <form method="POST" action="{{ route('account.password.reset.store') }}" class="account-auth__form">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
 

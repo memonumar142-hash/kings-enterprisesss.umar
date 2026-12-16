@@ -21,7 +21,7 @@ class InvoiceController extends Controller
     {
         abort_unless($invoice->user_id === auth()->id(), 404);
 
-        $invoice->load('items');
+        $invoice->load(['items', 'order']);
 
         return view('account.invoices.show', compact('invoice'));
     }
@@ -30,7 +30,7 @@ class InvoiceController extends Controller
     {
         abort_unless($invoice->user_id === auth()->id(), 404);
 
-        $invoice->load('items');
+        $invoice->load(['items', 'order']);
 
         return $pdf->render('pdf.invoice', ['invoice' => $invoice, 'site' => new \App\Support\Site()], 'invoice-'.$invoice->number.'.pdf');
     }

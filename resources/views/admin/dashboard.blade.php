@@ -273,7 +273,7 @@
             <a class="collection-stat" href="{{ route('admin.company-products.index', ['company' => 'mngl']) }}">
                 <span>MNGL</span>
                 <strong>{{ $stats['products_mngl'] }}</strong>
-                <small>Mahanagar Gas Limited</small>
+                <small>Maharashtra Natural Gas Limited</small>
             </a>
         </div>
 

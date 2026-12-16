@@ -8,7 +8,7 @@
         <div class="hero__bg" style="background-image: url('{{ asset('assets/images/hero-atelier.jpg') }}')"></div>
         <div class="container">
             <div class="hero__inner">
-                <span class="eyebrow">Custom tailoring · Uniform solutions · Pune</span>
+                <span class="eyebrow">Professional uniform tailoring · Pune</span>
                 <h1>{{ $site->heroHeadline() }}</h1>
                 <p>{{ $site->heroSupport() }}</p>
                 <div class="btn-row">
@@ -16,8 +16,8 @@
                         Explore Our Services
                         <x-icon name="arrow-right" />
                     </a>
-                    <a class="btn btn--outline-light" href="{{ route('appointments.create') }}">Book a Measurement</a>
-                    <a class="btn btn--text" style="color:#fff" href="{{ route('quotes.create') }}">
+                    <a class="btn btn--outline-light" href="{{ route('contact') }}">Contact Us</a>
+                    <a class="btn btn--text" style="color:#fff" href="{{ route('enquiry.create') }}">
                         Request a Quote
                         <x-icon name="arrow-right" />
                     </a>
@@ -93,18 +93,27 @@
         <div class="container">
             <div class="section-head section-head--center reveal">
                 <span class="eyebrow">Our services</span>
-                <h2>Uniforms and tailoring, made to your requirement.</h2>
-                <p>From full school programmes to a single bespoke suit, every order is handled around the customer's measurements, fabric and specification.</p>
+                <h2>Professional uniform tailoring for schools, hotels and hospitals.</h2>
+                <p>Kings Enterprises is a uniform tailoring and stitching service provider. We measure each person, stitch every uniform to your specification, and coordinate fitting, collection and delivery with you. We do not sell ready-made clothing online.</p>
             </div>
 
             <div class="service-grid">
-                @foreach ($services as $service)
-                    @include('partials.service-card', ['service' => $service])
+                @foreach ($serviceLines as $line)
+                    @include('partials.tailoring-service-card', ['line' => $line])
                 @endforeach
             </div>
 
             <div class="text-center mt-lg">
                 <a class="btn btn--outline" href="{{ route('services.index') }}">View All Services</a>
+            </div>
+
+            <div style="margin-top:clamp(48px, 7vw, 84px)">
+                <div class="section-head section-head--center reveal">
+                    <span class="eyebrow">Our working process</span>
+                    <h2>From your first call to the final fitting.</h2>
+                    <p>Every uniform goes through the same clear process. Nothing is ordered automatically online.</p>
+                </div>
+                @include('partials.service-process')
             </div>
         </div>
     </section>

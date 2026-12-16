@@ -51,7 +51,9 @@ class InvoiceController extends Controller
             'invoice' => new Invoice([
                 'invoice_date' => now()->toDateString(),
                 'payment_status' => 'unpaid',
+                'payment_method' => null,
                 'amount_paid' => 0,
+                'delivery_charge' => 0,
                 'tax_rate' => 0,
                 'quotation_id' => $quotation?->id,
                 'order_id' => $order?->id ?? $quotation?->order_id,
@@ -94,7 +96,9 @@ class InvoiceController extends Controller
                 'address' => $data['address'] ?? null,
                 'invoice_date' => $data['invoice_date'],
                 'due_date' => $data['due_date'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
                 'discount' => $data['discount'] ?? 0,
+                'delivery_charge' => $data['delivery_charge'] ?? 0,
                 'tax_rate' => $data['tax_rate'] ?? 0,
                 'additional_charges' => $data['additional_charges'] ?? 0,
                 'amount_paid' => $data['amount_paid'] ?? 0,
@@ -167,7 +171,9 @@ class InvoiceController extends Controller
                 'address' => $data['address'] ?? null,
                 'invoice_date' => $data['invoice_date'],
                 'due_date' => $data['due_date'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
                 'discount' => $data['discount'] ?? 0,
+                'delivery_charge' => $data['delivery_charge'] ?? 0,
                 'tax_rate' => $data['tax_rate'] ?? 0,
                 'additional_charges' => $data['additional_charges'] ?? 0,
                 'amount_paid' => $data['amount_paid'] ?? 0,
@@ -223,7 +229,7 @@ class InvoiceController extends Controller
 
     public function pdf(Invoice $invoice, PdfService $pdf): Response
     {
-        $invoice->load('items');
+        $invoice->load(['items', 'order']);
 
         return $pdf->render('pdf.invoice', ['invoice' => $invoice, 'site' => new Site()], 'invoice-'.$invoice->number.'.pdf');
     }
@@ -244,7 +250,9 @@ class InvoiceController extends Controller
             'quotation_id' => ['nullable', 'integer', 'exists:quotations,id'],
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:invoice_date'],
+            'payment_method' => ['nullable', Rule::in(array_keys(config('kings.invoice_payment_methods')))],
             'discount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'delivery_charge' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'additional_charges' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'amount_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999'],

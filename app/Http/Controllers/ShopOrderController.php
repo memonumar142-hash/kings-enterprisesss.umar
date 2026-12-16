@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ShopOrder;
+use App\Services\PdfService;
+use App\Support\Site;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class ShopOrderController extends Controller
@@ -50,6 +53,19 @@ class ShopOrderController extends Controller
             'order' => $shopOrder->load(['items', 'history', 'payments']),
             'timeline' => $shopOrder->timelineEntries(),
         ]);
+    }
+
+    public function invoice(Request $request, ShopOrder $shopOrder, PdfService $pdf): Response
+    {
+        $this->authorizeView($request, $shopOrder);
+
+        $shopOrder->load(['items.product.images', 'payments']);
+
+        return $pdf->render(
+            'pdf.shop-order-invoice',
+            ['order' => $shopOrder, 'site' => new Site()],
+            'invoice-'.$shopOrder->invoiceNumber().'.pdf'
+        );
     }
 
     /** Only the owner, the visitor who placed it, or an admin may open it. */

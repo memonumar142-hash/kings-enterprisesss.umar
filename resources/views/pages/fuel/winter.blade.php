@@ -69,7 +69,7 @@
                     <p>Send the company, staff count and the garments you need. Our team will confirm the details and prepare the quotation.</p>
                 </div>
                 <div class="cta-band__actions">
-                    <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate']) }}">Request a Quote</a>
+                    <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => 'winter', 'product' => 'Winter collection']) }}">Request a Quote</a>
                     <a class="btn btn--outline-light" href="{{ route('contact') }}">Talk to the team</a>
                 </div>
             </div>

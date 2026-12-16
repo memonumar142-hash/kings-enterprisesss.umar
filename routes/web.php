@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AddressController as AccountAddressController;
 use App\Http\Controllers\Account\AppointmentController as AccountAppointmentController;
 use App\Http\Controllers\Account\AuthController as AccountAuthController;
 use App\Http\Controllers\Account\DashboardController as AccountDashboardController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\Account\PasswordResetController as AccountPasswordResetController;
 use App\Http\Controllers\Account\ProfileController as AccountProfileController;
 use App\Http\Controllers\Account\QuotationController as AccountQuotationController;
+use App\Http\Controllers\Account\SettingsController as AccountSettingsController;
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
 use App\Http\Controllers\Admin\AuditController as AdminAuditController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
@@ -68,18 +70,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
 
 Route::get('/school-uniforms', [ServiceController::class, 'show'])
-    ->defaults('service', 'school-uniforms')->name('services.school');
+    ->defaults('service', 'school-uniform-tailoring')->name('services.school');
 Route::get('/corporate-uniforms', [ServiceController::class, 'show'])
     ->defaults('service', 'corporate-uniforms')->name('services.corporate');
 Route::get('/hotel-uniforms', [ServiceController::class, 'show'])
-    ->defaults('service', 'hotel-uniforms')->name('services.hotel');
+    ->defaults('service', 'hotel-staff-uniform-tailoring')->name('services.hotel');
 Route::get('/hospital-uniforms', [ServiceController::class, 'show'])
-    ->defaults('service', 'hospital-uniforms')->name('services.hospital');
+    ->defaults('service', 'hospital-staff-uniform-tailoring')->name('services.hospital');
 Route::get('/custom-suits', [ServiceController::class, 'show'])
     ->defaults('service', 'custom-suits')->name('services.suits');
 
@@ -111,6 +114,14 @@ Route::post('/bulk-quotation', [EnquiryController::class, 'store'])
 Route::get('/bulk-quotation/confirmation/{reference}', [EnquiryController::class, 'confirmation'])
     ->name('quotes.confirmation');
 
+// Professional service enquiry form (school, hotel, hospital and corporate
+// uniform tailoring). Petrol pump collections keep the bulk quotation form.
+Route::get('/enquiry', [EnquiryController::class, 'serviceCreate'])->name('enquiry.create');
+Route::post('/enquiry', [EnquiryController::class, 'serviceStore'])
+    ->middleware('throttle:12,1')->name('enquiry.store');
+Route::get('/enquiry/confirmation/{reference}', [EnquiryController::class, 'serviceConfirmation'])
+    ->name('enquiry.confirmation');
+
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])
     ->middleware('throttle:10,1')->name('contact.store');
@@ -137,6 +148,8 @@ Route::get('/shop-orders', [ShopOrderController::class, 'index'])
     ->middleware('auth')->name('shop-orders.index');
 Route::get('/shop-orders/{shopOrder}/confirmation', [ShopOrderController::class, 'confirmation'])
     ->name('shop-orders.confirmation');
+Route::get('/shop-orders/{shopOrder}/invoice', [ShopOrderController::class, 'invoice'])
+    ->name('shop-orders.invoice');
 Route::get('/shop-orders/{shopOrder}', [ShopOrderController::class, 'show'])
     ->name('shop-orders.show');
 
@@ -227,7 +240,7 @@ Route::prefix('account')->name('account.')->group(function () {
             ->middleware('throttle:6,1')->name('password.email');
         Route::get('reset-password/{token}', [AccountPasswordResetController::class, 'showReset'])->name('password.reset');
         Route::post('reset-password', [AccountPasswordResetController::class, 'reset'])
-            ->middleware('throttle:10,1')->name('password.update');
+            ->middleware('throttle:10,1')->name('password.reset.store');
     });
 
     Route::middleware('auth')->group(function () {
@@ -237,6 +250,14 @@ Route::prefix('account')->name('account.')->group(function () {
         Route::get('profile', [AccountProfileController::class, 'edit'])->name('profile.edit');
         Route::put('profile', [AccountProfileController::class, 'update'])->name('profile.update');
         Route::put('password', [AccountProfileController::class, 'updatePassword'])->name('password.update');
+
+        Route::get('settings', [AccountSettingsController::class, 'index'])->name('settings');
+
+        Route::get('addresses', [AccountAddressController::class, 'index'])->name('addresses.index');
+        Route::post('addresses', [AccountAddressController::class, 'store'])->name('addresses.store');
+        Route::put('addresses/{address}', [AccountAddressController::class, 'update'])->name('addresses.update');
+        Route::delete('addresses/{address}', [AccountAddressController::class, 'destroy'])->name('addresses.destroy');
+        Route::patch('addresses/{address}/default', [AccountAddressController::class, 'setDefault'])->name('addresses.default');
 
         Route::get('appointments', [AccountAppointmentController::class, 'index'])->name('appointments.index');
         Route::get('enquiries', [AccountEnquiryController::class, 'index'])->name('enquiries.index');
@@ -297,6 +318,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');
         Route::get('enquiries/{enquiry}', [AdminEnquiryController::class, 'show'])->name('enquiries.show');
         Route::patch('enquiries/{enquiry}', [AdminEnquiryController::class, 'update'])->name('enquiries.update');
+        Route::patch('enquiries/{enquiry}/respond', [AdminEnquiryController::class, 'respond'])
+            ->middleware('throttle:20,1')->name('enquiries.respond');
 
         Route::get('messages', [AdminMessageController::class, 'index'])->name('messages.index');
         Route::patch('messages/{message}', [AdminMessageController::class, 'update'])->name('messages.update');
@@ -317,6 +340,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('shop-orders', [AdminShopOrderController::class, 'index'])->name('shop-orders.index');
         Route::get('shop-orders/{shopOrder}', [AdminShopOrderController::class, 'show'])->name('shop-orders.show');
+        Route::get('shop-orders/{shopOrder}/invoice', [AdminShopOrderController::class, 'invoice'])->name('shop-orders.invoice');
         Route::patch('shop-orders/{shopOrder}/status', [AdminShopOrderController::class, 'updateStatus'])
             ->name('shop-orders.status');
         Route::patch('shop-orders/{shopOrder}/payment', [AdminShopOrderController::class, 'updatePayment'])

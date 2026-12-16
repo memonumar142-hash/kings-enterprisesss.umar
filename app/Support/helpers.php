@@ -57,6 +57,63 @@ if (! function_exists('money_plain')) {
     }
 }
 
+if (! function_exists('pdf_image_data_uri')) {
+    /**
+     * Embed a local product photo in a PDF as a data URI. Remote URLs are
+     * skipped because Dompdf remote loading is disabled. WebP is converted
+     * to JPEG when GD supports it.
+     */
+    function pdf_image_data_uri(?string $path): ?string
+    {
+        if (! $path || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return null;
+        }
+
+        $file = str_starts_with($path, 'assets/')
+            ? public_path($path)
+            : Storage::disk('public')->path($path);
+
+        if (! is_file($file) || filesize($file) > 4 * 1024 * 1024) {
+            return null;
+        }
+
+        $info = @getimagesize($file);
+
+        if (! $info || empty($info['mime'])) {
+            return null;
+        }
+
+        $mime = $info['mime'];
+
+        if ($mime === 'image/webp') {
+            if (! function_exists('imagecreatefromwebp') || ! function_exists('imagejpeg')) {
+                return null;
+            }
+
+            $image = @imagecreatefromwebp($file);
+
+            if (! $image) {
+                return null;
+            }
+
+            ob_start();
+            imagejpeg($image, null, 82);
+            $data = ob_get_clean();
+            imagedestroy($image);
+
+            return $data ? 'data:image/jpeg;base64,'.base64_encode($data) : null;
+        }
+
+        if (! in_array($mime, ['image/jpeg', 'image/png', 'image/gif'], true)) {
+            return null;
+        }
+
+        $data = file_get_contents($file);
+
+        return $data === false ? null : 'data:'.$mime.';base64,'.base64_encode($data);
+    }
+}
+
 if (! function_exists('phone_tel')) {
     /**
      * Build a safe tel: link from a display phone number.

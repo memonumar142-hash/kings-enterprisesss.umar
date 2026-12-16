@@ -16,13 +16,14 @@
             <div class="empty-note">No invoices issued yet.</div>
         @else
             @foreach ($invoices as $invoice)
-                <a class="list-row" href="{{ route('account.invoices.show', $invoice) }}">
-                    <div class="stretch">
+                <div class="list-row">
+                    <a class="stretch" href="{{ route('account.invoices.show', $invoice) }}">
                         <strong>{{ $invoice->number }}</strong>
                         <small>{{ money_inr($invoice->total) }} · balance {{ money_inr($invoice->balance()) }} · {{ $invoice->invoice_date->format('d M Y') }}</small>
-                    </div>
+                    </a>
                     <span class="badge badge--{{ $invoice->payment_status === 'paid' ? 'completed' : ($invoice->payment_status === 'partial' ? 'pending' : 'rejected') }}">{{ $invoice->paymentLabel() }}</span>
-                </a>
+                    <a class="btn btn--outline btn--sm" href="{{ route('account.invoices.pdf', $invoice) }}" target="_blank" rel="noopener">PDF</a>
+                </div>
             @endforeach
             @include('partials.pagination', ['paginator' => $invoices])
         @endif

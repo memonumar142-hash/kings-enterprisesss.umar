@@ -25,6 +25,7 @@ class AdminSeeder extends Seeder
                 'name' => env('ADMIN_NAME', 'Kings Enterprises Admin'),
                 'password' => Hash::make($password),
                 'is_admin' => true,
+                'role' => User::ROLE_ADMIN,
             ]
         );
 

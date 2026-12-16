@@ -56,7 +56,7 @@
                         @endif
 
                         <div class="btn-row mt-md">
-                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'service' => $company['slug']]) }}">
+                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $company['slug'] === 'indianoil' ? 'iocl' : $company['slug'], 'service' => $company['slug'], 'product' => $company['name'].' uniforms']) }}">
                                 Product enquiry
                             </a>
                             <a class="btn btn--outline" href="{{ $site->whatsappUrl($enquiryMessage) }}" target="_blank" rel="noopener">
@@ -205,7 +205,7 @@
                         <h2>New Collection Coming Soon</h2>
                         <p>The {{ $company['name'] }} clothing collection is being prepared. Uniform photographs, sizes and details will appear here once the company approves them.</p>
                         <div class="btn-row">
-                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate']) }}">Request a Quote</a>
+                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $company['slug'] === 'indianoil' ? 'iocl' : $company['slug'], 'product' => $company['name'].' uniforms']) }}">Request a Quote</a>
                             <a class="btn btn--outline" href="{{ route('fuel.index') }}">Browse other companies</a>
                         </div>
                     @endif

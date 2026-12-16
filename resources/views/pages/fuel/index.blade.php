@@ -45,7 +45,7 @@
                         <li><x-icon name="check" /> Repeat orders when new staff join</li>
                     </ul>
                     <div class="btn-row mt-md">
-                        <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate']) }}">Request a Quote</a>
+                        <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => 'corporate', 'product' => 'Petrol pump uniforms']) }}">Request a Quote</a>
                         <a class="btn btn--outline" href="{{ route('contact') }}">Talk to the team</a>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                 </div>
                 <div class="cta-band__actions">
                     <a class="btn btn--gold" href="{{ route('appointments.create') }}">Book Your Appointment</a>
-                    <a class="btn btn--outline-light" href="{{ route('quotes.create', ['category' => 'corporate']) }}">Request a Quote</a>
+                    <a class="btn btn--outline-light" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => 'corporate', 'product' => 'Petrol pump uniforms']) }}">Request a Quote</a>
                 </div>
             </div>
         </div>

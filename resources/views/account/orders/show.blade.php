@@ -117,10 +117,13 @@
                     <div class="empty-note">No invoice issued yet.</div>
                 @else
                     @foreach ($order->invoices as $invoice)
-                        <a class="list-row" href="{{ route('account.invoices.show', $invoice) }}">
-                            <div class="stretch"><strong>{{ $invoice->number }}</strong><small>{{ money_inr($invoice->total) }} · {{ $invoice->paymentLabel() }}</small></div>
-                            <x-icon name="chevron-right" />
-                        </a>
+                        <div class="list-row">
+                            <a class="stretch" href="{{ route('account.invoices.show', $invoice) }}">
+                                <strong>{{ $invoice->number }}</strong>
+                                <small>{{ money_inr($invoice->total) }} · {{ $invoice->paymentLabel() }}</small>
+                            </a>
+                            <a class="btn btn--outline btn--sm" href="{{ route('account.invoices.pdf', $invoice) }}" target="_blank" rel="noopener">PDF</a>
+                        </div>
                     @endforeach
                 @endif
             </div>

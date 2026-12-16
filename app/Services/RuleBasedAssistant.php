@@ -54,6 +54,10 @@ class RuleBasedAssistant implements KingsAssistant
             return $this->humanReply();
         }
 
+        if ($this->has($text, ['faq', 'faqs', 'frequently asked', 'frequently asked questions', 'common questions'])) {
+            return $this->faqReply();
+        }
+
         // Company collections and the shared winter range.
         if ($this->has($text, ['hpcl', 'hindustan petroleum'])) {
             return $this->companyReply('hpcl');
@@ -76,7 +80,7 @@ class RuleBasedAssistant implements KingsAssistant
         }
 
         return match (true) {
-            $this->has($text, ['bulk', 'wholesale', 'quotation', 'quote', 'quotes', 'quantity', 'tender', 'institution order', 'bulk order']) => $this->quoteReply(),
+            $this->has($text, ['bulk', 'wholesale', 'quotation', 'quote', 'quotes', 'quantity', 'tender', 'institution order', 'bulk order', 'custom tailoring', 'custom-tailored', 'custom tailored']) => $this->quoteReply(),
             $this->has($text, ['price', 'pricing', 'cost', 'rate', 'rates', 'how much', 'charge', 'charges']) => $this->pricingReply(),
             $this->has($text, ['contact', 'phone', 'number', 'call', 'email', 'whatsapp', 'reach you']) => $this->contactReply(),
             $this->has($text, ['address', 'location', 'located', 'where', 'directions', 'map', 'shop']) => $this->locationReply(),
@@ -384,16 +388,32 @@ class RuleBasedAssistant implements KingsAssistant
     protected function quoteReply(): array
     {
         return [
-            'reply' => "For bulk or institutional requirements, please use our quotation request form.\n\nShare the organisation name, contact person, uniform category, estimated quantity, preferred fabric and any reference image. We store the request and give you a reference number.\n\nOur team prepares the actual quotation. I cannot quote prices or confirm availability here.",
+            'reply' => "Use our quotation request form for HPCL, BPCL, IOCL, MNGL, winter collections, corporate uniforms, bulk orders or custom tailoring.\n\nShare the organisation name, contact person, email, phone, product collection, product name (if known), estimated quantity and requirements. We store the request, give you a reference number and keep it separate from confirmed paid orders.\n\nOur team reviews every request and prepares the actual quotation. I cannot quote prices or confirm availability here.",
             'quick_replies' => [
-                ['label' => 'School uniforms', 'message' => 'I need school uniforms'],
-                ['label' => 'Hospital uniforms', 'message' => 'I need hospital uniforms'],
-                ['label' => 'Hotel uniforms', 'message' => 'I want hotel staff uniforms'],
+                ['label' => 'HPCL uniforms', 'message' => 'Tell me about HPCL uniforms'],
+                ['label' => 'Winter collection', 'message' => 'Show me the winter collection'],
                 ['label' => 'Corporate uniforms', 'message' => 'I want corporate uniforms'],
+                ['label' => 'Custom tailoring', 'message' => 'I need custom tailoring'],
             ],
             'actions' => [
                 ['label' => 'Request a quotation', 'url' => route('quotes.create')],
                 ['label' => 'Speak to us', 'url' => phone_tel($this->site->phonePrimary())],
+            ],
+        ];
+    }
+
+    protected function faqReply(): array
+    {
+        return [
+            'reply' => "I can share quick guidance here, or you can read the full FAQ page.\n\n• Quotations: no online price is final. The team reviews your requirement and prepares the quotation.\n• Collections: HPCL, BPCL, IOCL, MNGL, winter, corporate, bulk orders and custom tailoring.\n• Enquiries: kept separate from confirmed paid orders and tracked with a reference number.\n• Appointments: a submitted request is confirmed by the team before it is final.\n• Payments: available methods are shown at checkout. Never share your UPI PIN or card details.\n\nFor anything specific, ask me or contact the team.",
+            'quick_replies' => [
+                ['label' => 'Request a quotation', 'message' => 'I want a bulk order quotation'],
+                ['label' => 'Contact details', 'message' => 'How can I contact you?'],
+                ['label' => 'Open FAQ page', 'message' => 'Show me the FAQ'],
+            ],
+            'actions' => [
+                ['label' => 'Open FAQ page', 'url' => route('faq')],
+                ['label' => 'Contact page', 'url' => route('contact')],
             ],
         ];
     }
@@ -419,11 +439,12 @@ class RuleBasedAssistant implements KingsAssistant
             'reply' => "You can reach Kings Enterprises here:\n\nPhone: ".$this->site->phonePrimary()."\nPhone: ".$this->site->phoneSecondary()."\nEmail: ".$this->site->email()."\n\nAddress: ".$this->site->address(),
             'quick_replies' => [
                 ['label' => 'Book an appointment', 'message' => 'I want to book a measurement'],
-                ['label' => 'Where are you located?', 'message' => 'Where are you located?'],
+                ['label' => 'Read the FAQ', 'message' => 'Show me the FAQ'],
             ],
             'actions' => [
                 ['label' => 'WhatsApp us', 'url' => $this->site->whatsappUrl()],
                 ['label' => 'Open contact page', 'url' => route('contact')],
+                ['label' => 'FAQ', 'url' => route('faq')],
             ],
         ];
     }
@@ -504,6 +525,7 @@ class RuleBasedAssistant implements KingsAssistant
             'actions' => [
                 ['label' => 'Call us', 'url' => phone_tel($this->site->phonePrimary())],
                 ['label' => 'Contact page', 'url' => route('contact')],
+                ['label' => 'FAQ', 'url' => route('faq')],
             ],
         ];
     }
@@ -518,6 +540,7 @@ class RuleBasedAssistant implements KingsAssistant
             ['label' => 'Winter collection', 'message' => 'Show me the winter collection'],
             ['label' => 'School uniforms', 'message' => 'I need school uniforms'],
             ['label' => 'Request a quotation', 'message' => 'I want a bulk order quotation'],
+            ['label' => 'FAQ', 'message' => 'Show me the FAQ'],
             ['label' => 'Contact details', 'message' => 'How can I contact you?'],
         ];
     }

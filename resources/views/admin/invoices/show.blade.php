@@ -39,8 +39,11 @@
                 <dl class="detail-list" style="margin-top:12px">
                     <div class="detail-row"><dt>Subtotal</dt><dd>{{ money_inr($invoice->subtotal) }}</dd></div>
                     <div class="detail-row"><dt>Discount</dt><dd>− {{ money_inr($invoice->discount) }}</dd></div>
-                    <div class="detail-row"><dt>Additional charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
-                    <div class="detail-row"><dt>Tax ({{ rtrim(rtrim(number_format((float) $invoice->tax_rate, 2), '0'), '.') }}%)</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+                    <div class="detail-row"><dt>Delivery charges</dt><dd>{{ money_inr($invoice->delivery_charge) }}</dd></div>
+                    <div class="detail-row"><dt>Other charges</dt><dd>{{ money_inr($invoice->additional_charges) }}</dd></div>
+                    @if ((float) $invoice->tax_amount > 0 || (float) $invoice->tax_rate > 0)
+                        <div class="detail-row"><dt>Tax ({{ rtrim(rtrim(number_format((float) $invoice->tax_rate, 2), '0'), '.') }}%)</dt><dd>{{ money_inr($invoice->tax_amount) }}</dd></div>
+                    @endif
                     <div class="detail-row"><dt>Total</dt><dd><strong>{{ money_inr($invoice->total) }}</strong></dd></div>
                     <div class="detail-row"><dt>Paid</dt><dd>{{ money_inr($invoice->amount_paid) }}</dd></div>
                     <div class="detail-row"><dt>Balance</dt><dd><strong>{{ money_inr($invoice->balance()) }}</strong></dd></div>
@@ -62,8 +65,9 @@
                     <div class="detail-row"><dt>Customer</dt><dd>{{ $invoice->customer_name }}</dd></div>
                     <div class="detail-row"><dt>Phone</dt><dd>{{ $invoice->phone ?: '—' }}</dd></div>
                     <div class="detail-row"><dt>Email</dt><dd>{{ $invoice->email ?: '—' }}</dd></div>
-                    <div class="detail-row"><dt>Order</dt><dd>{{ $invoice->order?->reference ?: '—' }}</dd></div>
+                    <div class="detail-row"><dt>Order ID</dt><dd>{{ $invoice->order?->reference ?: '—' }}</dd></div>
                     <div class="detail-row"><dt>Quotation</dt><dd>{{ $invoice->quotation?->reference ?: '—' }}</dd></div>
+                    <div class="detail-row"><dt>Payment method</dt><dd>{{ $invoice->paymentMethodLabel() }}</dd></div>
                     <div class="detail-row"><dt>Invoice date</dt><dd>{{ $invoice->invoice_date->format('d M Y') }}</dd></div>
                     <div class="detail-row"><dt>Due date</dt><dd>{{ $invoice->due_date?->format('d M Y') ?: 'Not set' }}</dd></div>
                 </dl>

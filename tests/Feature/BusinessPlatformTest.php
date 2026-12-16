@@ -361,6 +361,6 @@ class BusinessPlatformTest extends TestCase
         $this->get(route('services.school'))
             ->assertOk()
             ->assertSee('wa.me', false)
-            ->assertSee(rawurlencode('School Uniforms'), false);
+            ->assertSee(rawurlencode('School Uniform Tailoring'), false);
     }
 }

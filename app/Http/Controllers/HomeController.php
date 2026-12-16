@@ -13,6 +13,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $services = Service::active()->get();
+        $serviceLines = config('kings.service_lines');
         $gallery = GalleryItem::published()->orderBy('sort_order')->latest('id')->limit(6)->get();
 
         $feedback = Feedback::approved()
@@ -23,6 +24,6 @@ class HomeController extends Controller
 
         $fuelCompanies = CompanyProduct::companiesWithCounts();
 
-        return view('pages.home', compact('services', 'gallery', 'feedback', 'fuelCompanies'));
+        return view('pages.home', compact('services', 'serviceLines', 'gallery', 'feedback', 'fuelCompanies'));
     }
 }

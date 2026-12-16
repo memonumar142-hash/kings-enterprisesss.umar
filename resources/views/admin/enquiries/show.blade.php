@@ -22,8 +22,8 @@
                 <h2>Requirement</h2>
             </div>
             <dl class="detail-list">
-                <div class="detail-row"><dt>Organisation</dt><dd><strong>{{ $enquiry->name }}</strong> ({{ $enquiry->categoryLabel() }})</dd></div>
-                <div class="detail-row"><dt>Contact person</dt><dd>{{ $enquiry->contact_person }}</dd></div>
+                <div class="detail-row"><dt>Organisation</dt><dd><strong>{{ $enquiry->organisationName() }}</strong> ({{ $enquiry->categoryLabel() }})</dd></div>
+                <div class="detail-row"><dt>Customer name</dt><dd>{{ $enquiry->contact_person }}</dd></div>
                 <div class="detail-row"><dt>Phone</dt><dd><a href="{{ phone_tel($enquiry->phone) }}">{{ $enquiry->phone }}</a></dd></div>
                 <div class="detail-row">
                     <dt>Email</dt>
@@ -36,9 +36,13 @@
                     </dd>
                 </div>
                 <div class="detail-row"><dt>Uniform category</dt><dd>{{ config('kings.uniform_categories')[$enquiry->uniform_category] ?? $enquiry->uniform_category }}</dd></div>
+                <div class="detail-row"><dt>Product collection</dt><dd>{{ $enquiry->collectionLabel() ?: 'Not selected' }}</dd></div>
+                <div class="detail-row"><dt>Product name</dt><dd>{{ $enquiry->product_name ?: 'Not specified' }}</dd></div>
                 <div class="detail-row"><dt>Estimated quantity</dt><dd>{{ $enquiry->quantity }}</dd></div>
                 <div class="detail-row"><dt>Preferred fabric</dt><dd>{{ $enquiry->fabric ?: 'Not specified' }}</dd></div>
-                <div class="detail-row"><dt>Additional requirements</dt><dd>{{ $enquiry->requirements ?: 'None added.' }}</dd></div>
+                <div class="detail-row"><dt>Uniform requirements</dt><dd>{{ $enquiry->requirements ?: 'None added.' }}</dd></div>
+                <div class="detail-row"><dt>Additional instructions</dt><dd>{{ $enquiry->additional_instructions ?: 'None added.' }}</dd></div>
+                <div class="detail-row"><dt>Preferred measurement date</dt><dd>{{ $enquiry->preferred_measurement_date?->format('d M Y') ?: 'Not specified' }}</dd></div>
             </dl>
 
             @if ($enquiry->imageUrl())
@@ -70,14 +74,44 @@
                     </div>
 
                     <div class="field" style="margin-top:14px">
-                        <label for="admin_note">Internal note</label>
+                        <label for="admin_note">Private internal note</label>
                         <textarea class="textarea" id="admin_note" name="admin_note" rows="5" maxlength="2000">{{ old('admin_note', $enquiry->admin_note) }}</textarea>
+                        <span class="hint">Only administrators can see this note. It is not shown to the customer.</span>
                     </div>
 
                     <div class="form-actions">
                         <button class="btn btn--navy" type="submit">Save update</button>
                     </div>
                 </form>
+            </div>
+
+            <div class="card">
+                <div class="card__head">
+                    <h2>Respond to the customer</h2>
+                </div>
+                @if ($enquiry->email)
+                    <form method="POST" action="{{ route('admin.enquiries.respond', $enquiry) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="field">
+                            <label for="response_subject">Email subject</label>
+                            <input class="input" type="text" id="response_subject" name="subject" value="{{ old('subject', 'Kings Enterprises quotation '.$enquiry->reference) }}" required maxlength="150">
+                        </div>
+                        <div class="field">
+                            <label for="response_message">Message to the customer</label>
+                            <textarea class="textarea" id="response_message" name="message" rows="5" required maxlength="3000" placeholder="Write the reply to send by email.">{{ old('message') }}</textarea>
+                            <span class="hint">This is emailed to {{ $enquiry->email }} and saved as the last response. Do not promise prices unless the quotation is confirmed.</span>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn--navy" type="submit">Send response</button>
+                        </div>
+                    </form>
+                    @if ($enquiry->last_response)
+                        <p class="hint" style="margin-top:12px">Last response saved {{ $enquiry->responded_at?->format('d M Y, g:i A') }}.</p>
+                    @endif
+                @else
+                    <p class="small">No email address was provided. Use the phone or WhatsApp buttons below.</p>
+                @endif
             </div>
 
             <div class="card">

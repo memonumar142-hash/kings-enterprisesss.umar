@@ -10,7 +10,10 @@
             <h1>{{ $order->reference }}</h1>
             <p>{{ $order->customer_name }} · {{ $order->phone }} · {{ $order->email }}</p>
         </div>
-        <a class="btn btn--outline" href="{{ route('admin.shop-orders.index') }}">Back to orders</a>
+        <div class="row-actions">
+            <a class="btn btn--navy" href="{{ route('admin.shop-orders.invoice', $order) }}" target="_blank" rel="noopener">Invoice PDF</a>
+            <a class="btn btn--outline" href="{{ route('admin.shop-orders.index') }}">Back to orders</a>
+        </div>
     </div>
 
     <div class="card">

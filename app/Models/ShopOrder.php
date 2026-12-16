@@ -82,6 +82,14 @@ class ShopOrder extends Model
         return static::statuses()[$this->status]['label'] ?? Str::headline($this->status);
     }
 
+    /** A stable invoice number derived from the unique order reference. */
+    public function invoiceNumber(): string
+    {
+        $suffix = Str::after($this->reference, 'KE-SHP-');
+
+        return 'KE-INV-SHP-'.($suffix !== $this->reference ? $suffix : $this->reference);
+    }
+
     public function paymentMethodLabel(): string
     {
         return config('shop.payment_methods.'.$this->payment_method)
@@ -143,7 +151,7 @@ class ShopOrder extends Model
     public function isVisibleTo(?User $user, array $sessionReferences = []): bool
     {
         if ($user) {
-            if ($user->is_admin || $this->user_id === $user->id) {
+            if ($user->isAdmin() || $this->user_id === $user->id) {
                 return true;
             }
 

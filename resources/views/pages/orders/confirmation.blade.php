@@ -82,6 +82,8 @@
                 @endif
 
                 <div class="btn-row mt-md">
+                    <a class="btn btn--gold" href="{{ route('shop-orders.invoice', $order) }}" target="_blank" rel="noopener">Download invoice</a>
+
                     @if ($order->paidPayment())
                         <a class="btn btn--gold" href="{{ route('payments.receipt', $order->paidPayment()) }}">Payment receipt</a>
                     @endif

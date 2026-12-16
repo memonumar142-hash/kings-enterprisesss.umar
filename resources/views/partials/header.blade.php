@@ -59,7 +59,7 @@
                     <x-icon name="cart" />
                     <span class="masthead__cart-count">{{ $cartCount }}</span>
                 </a>
-                <a class="btn btn--gold btn--sm" href="{{ route('appointments.create') }}">Book Measurement</a>
+                <a class="btn btn--gold btn--sm" href="{{ route('enquiry.create') }}">Request a Quote</a>
                 <button class="nav-toggle" type="button" data-menu-open aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
                     <x-icon name="menu" />
                 </button>
@@ -135,7 +135,8 @@
         </nav>
 
         <div class="mobile-menu__foot">
-            <a class="btn btn--gold btn--block" href="{{ route('appointments.create') }}">Book Measurement</a>
+            <a class="btn btn--gold btn--block" href="{{ route('enquiry.create') }}">Request a Quote</a>
+            <a class="btn btn--outline btn--block" href="{{ route('appointments.create') }}">Book Measurement</a>
             <a class="btn btn--outline btn--block" href="{{ route('cart.index') }}">
                 <x-icon name="cart" />
                 Shopping Cart ({{ $cartCount }})

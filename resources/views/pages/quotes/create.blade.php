@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Bulk Uniform Quotation Request')
-@section('description', 'Request a bulk uniform quotation for a school, hospital, hotel or corporate office. Kings Enterprises reviews every requirement and prepares the quotation.')
+@section('title', 'Request a Quotation')
+@section('description', 'Request a uniform or custom tailoring quotation for HPCL, BPCL, IOCL, MNGL, winter collections, corporate uniforms, bulk orders or custom tailoring. Kings Enterprises reviews every requirement and prepares the quotation.')
 
 @section('content')
     <section class="page-hero">
@@ -11,8 +11,8 @@
                 <x-icon name="chevron-right" />
                 <span>Request a Quote</span>
             </nav>
-            <h1>Bulk uniform quotation request.</h1>
-            <p>Share your organisation, uniform category and quantity. Our team reviews the requirement and prepares the quotation personally.</p>
+            <h1>Request a quotation.</h1>
+            <p>Share your organisation, product collection and quantity. Our team reviews the requirement and prepares the quotation personally.</p>
         </div>
     </section>
 
@@ -82,6 +82,24 @@
                                     @endforeach
                                 </select>
                                 @error('uniform_category') <span class="error-text">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="field @error('collection') has-error @enderror">
+                                <label for="collection">Product collection</label>
+                                <select class="select" id="collection" name="collection">
+                                    <option value="">Select a collection</option>
+                                    @foreach ($collections as $value => $label)
+                                        <option value="{{ $value }}" @selected(old('collection', $preselectedCollection) === $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="small">HPCL, BPCL, IOCL, MNGL, winter, corporate, bulk or custom tailoring.</span>
+                                @error('collection') <span class="error-text">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="field @error('product_name') has-error @enderror">
+                                <label for="product_name">Product name <span class="small">(optional)</span></label>
+                                <input class="input" type="text" id="product_name" name="product_name" value="{{ old('product_name', $preselectedProduct) }}" maxlength="150" placeholder="For example HPCL Forecourt Shirt">
+                                @error('product_name') <span class="error-text">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="field @error('quantity') has-error @enderror">

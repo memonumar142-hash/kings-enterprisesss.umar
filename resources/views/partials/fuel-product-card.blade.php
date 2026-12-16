@@ -3,6 +3,8 @@
     $company = $company ?? null;
     $route = $company ? route('fuel.product', [$company['slug'], $product]) : '#';
     $companyName = $company['name'] ?? ($product->companyDetails()['name'] ?? null);
+    $companySlug = $company['slug'] ?? $product->company;
+    $enquiryCollection = $product->collection === 'winter' ? 'winter' : ($companySlug === 'indianoil' ? 'iocl' : $companySlug);
 @endphp
 
 <article class="fuel-product">
@@ -59,6 +61,10 @@
 
         <a class="link-arrow" href="{{ $route }}">
             View details
+            <x-icon name="arrow-right" />
+        </a>
+        <a class="link-arrow" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $enquiryCollection, 'product' => $product->name, 'company' => $companyName]) }}">
+            Enquire about this product
             <x-icon name="arrow-right" />
         </a>
     </div>

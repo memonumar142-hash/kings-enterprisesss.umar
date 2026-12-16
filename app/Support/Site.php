@@ -12,11 +12,11 @@ class Site
 
     public const DEFAULT_PHONE_PRIMARY = '+91 9975165154';
 
-    public const DEFAULT_PHONE_SECONDARY = '+91 832 942 1941';
+    public const DEFAULT_PHONE_SECONDARY = '+91 8329421941';
 
     public const DEFAULT_EMAIL = 'naved.kings5154@gmail.com';
 
-    public const DEFAULT_ADDRESS = 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra, India – 411048.';
+    public const DEFAULT_ADDRESS = 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra – 411048.';
 
     public const DEFAULT_WHATSAPP = '919975165154';
 
@@ -101,14 +101,14 @@ class Site
 
     public function heroHeadline(): string
     {
-        return Settings::get('hero_headline', 'PERFECT FIT. PROFESSIONAL IDENTITY.');
+        return Settings::get('hero_headline', 'Your Uniform, Your Measurements, Our Craftsmanship.');
     }
 
     public function heroSupport(): string
     {
         return Settings::get(
             'hero_support',
-            'Premium custom tailoring, institutional uniforms and bespoke clothing solutions crafted around your requirements.'
+            'Kings Enterprises provides professional customised uniform tailoring services for schools, hotels, hospitals and corporate organisations.'
         );
     }
 

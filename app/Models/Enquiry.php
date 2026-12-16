@@ -10,20 +10,26 @@ class Enquiry extends Model
 {
     public const STATUSES = [
         'new' => 'New',
-        'reviewing' => 'In review',
-        'quoted' => 'Quotation shared',
+        'reviewing' => 'Under Review',
+        'quoted' => 'Quotation Sent',
+        'accepted' => 'Accepted',
         'closed' => 'Closed',
     ];
 
     protected $fillable = [
-        'reference', 'user_id', 'institution_id', 'name', 'contact_person', 'phone',
-        'email', 'category', 'uniform_category', 'quantity', 'fabric', 'requirements',
-        'image_path', 'status', 'admin_note',
+        'reference', 'user_id', 'institution_id', 'name', 'contact_person', 'organisation', 'phone',
+        'email', 'category', 'uniform_category', 'collection', 'product_name', 'quantity', 'fabric',
+        'requirements', 'preferred_measurement_date', 'additional_instructions', 'image_path', 'status',
+        'admin_note', 'last_response', 'responded_at',
     ];
 
     protected function casts(): array
     {
-        return ['quantity' => 'integer'];
+        return [
+            'quantity' => 'integer',
+            'responded_at' => 'datetime',
+            'preferred_measurement_date' => 'date',
+        ];
     }
 
     public function user(): BelongsTo
@@ -43,7 +49,23 @@ class Enquiry extends Model
 
     public function categoryLabel(): string
     {
-        return config('kings.enquiry_categories')[$this->category] ?? Str::headline($this->category);
+        return config('kings.enquiry_service_categories')[$this->category]
+            ?? config('kings.enquiry_categories')[$this->category]
+            ?? Str::headline($this->category);
+    }
+
+    public function organisationName(): string
+    {
+        return $this->organisation ?: $this->name;
+    }
+
+    public function collectionLabel(): ?string
+    {
+        if (! $this->collection) {
+            return null;
+        }
+
+        return config('kings.enquiry_collections.'.$this->collection) ?? Str::headline($this->collection);
     }
 
     public function imageUrl(): ?string

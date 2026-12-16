@@ -7,8 +7,8 @@
     <div class="page-head">
         <div>
             <span class="eyebrow">Quotations</span>
-            <h1>Bulk enquiries</h1>
-            <p>Quotation requests from schools, hospitals, hotels and corporate offices.</p>
+            <h1>Quotation enquiries</h1>
+            <p>Requests for HPCL, BPCL, IOCL, MNGL, winter, corporate, bulk and custom tailoring quotations.</p>
         </div>
     </div>
 
@@ -48,7 +48,7 @@
                             <th>Reference</th>
                             <th>Organisation</th>
                             <th>Contact</th>
-                            <th>Uniform</th>
+                            <th>Product / collection</th>
                             <th>Qty</th>
                             <th>Received</th>
                             <th>Status</th>
@@ -67,7 +67,10 @@
                                     {{ $enquiry->contact_person }}
                                     <span class="sub">{{ $enquiry->phone }}</span>
                                 </td>
-                                <td>{{ config('kings.uniform_categories')[$enquiry->uniform_category] ?? $enquiry->uniform_category }}</td>
+                                <td>
+                                    {{ $enquiry->collectionLabel() ?: (config('kings.uniform_categories')[$enquiry->uniform_category] ?? $enquiry->uniform_category) }}
+                                    @if ($enquiry->product_name)<span class="sub">{{ $enquiry->product_name }}</span>@endif
+                                </td>
                                 <td>{{ $enquiry->quantity }}</td>
                                 <td class="nowrap">{{ $enquiry->created_at->format('d M Y') }}</td>
                                 <td><span class="badge badge--{{ $enquiry->status }}">{{ $enquiry->statusLabel() }}</span></td>

@@ -18,8 +18,12 @@ class User extends Authenticatable implements MustVerifyEmailContract
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, MustVerifyEmailTrait;
 
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_CUSTOMER = 'customer';
+
     protected $fillable = [
-        'name', 'email', 'password', 'is_admin', 'phone', 'organisation',
+        'name', 'email', 'password', 'is_admin', 'role', 'phone', 'organisation',
         'address', 'city', 'pincode', 'last_login_at',
     ];
 
@@ -53,6 +57,11 @@ class User extends Authenticatable implements MustVerifyEmailContract
         return $this->hasMany(ShopOrder::class);
     }
 
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(CustomerAddress::class);
+    }
+
     public function quotations(): HasMany
     {
         return $this->hasMany(Quotation::class);
@@ -80,6 +89,20 @@ class User extends Authenticatable implements MustVerifyEmailContract
 
     public function isAdmin(): bool
     {
-        return (bool) $this->is_admin;
+        return (bool) $this->is_admin || $this->role === self::ROLE_ADMIN;
+    }
+
+    public function hasRole(string $role): bool
+    {
+        if ($role === self::ROLE_ADMIN) {
+            return $this->isAdmin();
+        }
+
+        return ($this->role ?: self::ROLE_CUSTOMER) === $role;
+    }
+
+    public function isCustomer(): bool
+    {
+        return ! $this->isAdmin();
     }
 }

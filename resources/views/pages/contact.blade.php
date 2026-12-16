@@ -20,15 +20,17 @@
         <div class="container">
             <div class="contact-grid">
                 <div class="contact-card">
+                    <span class="eyebrow">Kings Enterprises</span>
                     <h2>Talk to our team</h2>
-                    <p>We are happy to help with uniform requirements, bulk enquiries and bespoke suit appointments.</p>
+                    <p>We are happy to help with school, hotel, hospital and corporate uniform tailoring, petrol pump uniform collections and bespoke suit appointments.</p>
 
                     <div class="contact-list">
                         <div class="contact-list__item">
                             <span class="contact-list__icon"><x-icon name="phone" /></span>
                             <div class="contact-list__body">
-                                <span>Phone</span>
+                                <span>Call Now</span>
                                 <a href="{{ phone_tel($site->phonePrimary()) }}">{{ $site->phonePrimary() }}</a>
+                                <span>Alternate Number</span>
                                 <a href="{{ phone_tel($site->phoneSecondary()) }}">{{ $site->phoneSecondary() }}</a>
                             </div>
                         </div>
@@ -66,11 +68,20 @@
                         </div>
                     </div>
 
-                    <div class="btn-row mt-md">
-                        <a class="btn btn--gold btn--sm" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
-                            <x-icon name="whatsapp" />
-                            WhatsApp Enquiry
+                    <div class="contact-actions mt-md">
+                        <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phonePrimary()) }}">
+                            <x-icon name="phone" /> Call Now · {{ $site->phonePrimary() }}
                         </a>
+                        <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phoneSecondary()) }}">
+                            <x-icon name="phone" /> Alternate Number · {{ $site->phoneSecondary() }}
+                        </a>
+                        <a class="btn btn--outline-light btn--sm" href="mailto:{{ $site->email() }}">
+                            <x-icon name="mail" /> Email Us
+                        </a>
+                        <a class="btn btn--outline-light btn--sm" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
+                            <x-icon name="whatsapp" /> WhatsApp Enquiry
+                        </a>
+                        <a class="btn btn--outline-light btn--sm" href="{{ route('enquiry.create') }}">Request a Quote</a>
                         <a class="btn btn--outline-light btn--sm" href="{{ route('appointments.create') }}">Book Appointment</a>
                     </div>
                 </div>
@@ -162,6 +173,41 @@
                     <x-icon name="external" />
                 </a>
             </div>
+
+            <div class="section-head" style="margin-top:48px">
+                <span class="eyebrow">Quick answers</span>
+                <h2>Frequently asked questions.</h2>
+                <p>Short answers about quotations, payments, appointments and collections.</p>
+            </div>
+
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>How do I request a quotation?</summary>
+                    <div class="faq-item__body">
+                        <p>Use the quotation request form and share your organisation, contact details, product collection, estimated quantity and requirements. You receive a reference number. The team reviews the request and prepares the quotation personally.</p>
+                        <a class="link-arrow" href="{{ route('enquiry.create') }}">Send a service enquiry <x-icon name="arrow-right" /></a>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>Which uniform collections can I enquire about?</summary>
+                    <div class="faq-item__body">
+                        <p>HPCL, BPCL, IOCL, MNGL, winter collections, corporate uniforms, bulk orders and custom tailoring. Each enquiry keeps the selected collection and product name so the team can respond correctly.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>Are prices on the website final?</summary>
+                    <div class="faq-item__body">
+                        <p>No. Final prices depend on fabric, quantity, sizing and finishing. The team sends the confirmed quotation after reviewing your requirement. An enquiry is not a confirmed paid order.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>How can I pay for an order?</summary>
+                    <div class="faq-item__body">
+                        <p>Available payment methods are shown at checkout, including cash on delivery where offered and enabled online payment options. Kings Enterprises never asks for your UPI PIN, card number or bank password.</p>
+                    </div>
+                </details>
+            </div>
+            <p style="margin-top:16px"><a class="link-arrow" href="{{ route('faq') }}">Read all frequently asked questions <x-icon name="arrow-right" /></a></p>
         </div>
     </section>
 @endsection

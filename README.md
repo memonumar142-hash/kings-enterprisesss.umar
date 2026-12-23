@@ -260,7 +260,16 @@ The project includes a production Docker image for Render:
 - `docker-entrypoint.sh` — checks that `storage`, `bootstrap/cache` and `APP_KEY` are ready, then links `public/storage` and starts the server as `www-data`.
 - `.dockerignore` — keeps `.env`, local databases, `vendor`, `node_modules`, tests and local build files out of the image.
 
-Render setup:
+Render setup (one click, free plan):
+
+1. Open <https://render.com/deploy?repo=https://github.com/memonumar142-hash/kings-enterprisesss.umar> and sign in to Render (free, no card).
+2. Render reads `render.yaml`, creates the free Docker web service and a free Postgres database, then deploys.
+3. After the first deploy, `render-init.sh` runs `php artisan migrate --force` once.
+4. Open the service URL, for example `https://kings-enterprises.onrender.com`.
+
+Free plan limits: the service sleeps after 15 minutes without traffic and wakes in about one minute. Free Render Postgres expires 30 days after creation, so move the data to Supabase PostgreSQL before day 30 and change the `DB_*` values in the Render dashboard. Uploaded files need Supabase Storage, because the container disk is temporary.
+
+Manual Render setup:
 
 1. In Render, create a **Web Service** from this repository.
 2. Choose **Docker** as the runtime and set the Dockerfile path to `./Dockerfile`.

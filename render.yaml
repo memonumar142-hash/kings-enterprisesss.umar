@@ -1,0 +1,47 @@
+# Render Blueprint for Kings Enterprises.
+# Free web service built from the project Dockerfile, with a free Render Postgres.
+# In Render: New -> Blueprint -> choose this repository.
+# Free Render Postgres expires 30 days after creation. Before it expires, move
+# the data to Supabase PostgreSQL and change the DB_* values in the Render dashboard.
+databases:
+  - name: kings-enterprises-db
+    databaseName: kings_enterprises
+    user: kings
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: kings-enterprises
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    initialDeployHook: bash render-init.sh
+    envVars:
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: kings-enterprises-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: kings-enterprises-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: kings-enterprises-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: kings-enterprises-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: kings-enterprises-db
+          property: password

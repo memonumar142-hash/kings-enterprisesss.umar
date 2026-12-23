@@ -258,6 +258,7 @@ The project includes a production Docker image for Render:
 - `Dockerfile` — Node 24 builds the Vite assets, Composer installs production dependencies, and FrankenPHP (PHP 8.4 with Caddy) serves `public/`.
 - `Caddyfile` — listens on `0.0.0.0` using Render's `PORT` value (default `10000`) and uses `/app/public` as the web root.
 - `docker-entrypoint.sh` — checks that `storage`, `bootstrap/cache` and `APP_KEY` are ready, then links `public/storage` and starts the server as `www-data`.
+- `setcap -r /usr/local/bin/frankenphp` removes the binary capabilities before startup. Render blocks them, and the server uses port `10000`, which needs no capability.
 - `.dockerignore` — keeps `.env`, local databases, `vendor`, `node_modules`, tests and local build files out of the image.
 
 Render setup (one click, free plan):

@@ -63,7 +63,7 @@ COPY --chown=www-data:www-data docker-entrypoint.sh /usr/local/bin/docker-entryp
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && chmod -R ug+rwX /app/storage /app/bootstrap/cache \
-    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && setcap -r /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
 ENV PORT=10000 \

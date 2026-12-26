@@ -3,28 +3,40 @@
 @section('title', 'Custom Tailoring & Uniform Solutions in Pune')
 @section('description', 'Kings Enterprises, Kondhwa Khurd, Pune: custom tailoring, school uniforms, corporate, hotel and hospital staff uniforms, and bespoke suits. Book a measurement appointment or request a quotation.')
 
+@php($socialPreview = config('kings.social_preview'))
+
 @push('head')
-    <link rel="preload" as="image" href="{{ asset('assets/images/hero-atelier.jpg') }}">
+    <link rel="preload" as="image" href="{{ asset($socialPreview['image_path']) }}" type="{{ $socialPreview['type'] }}" fetchpriority="high">
 @endpush
 
 @section('content')
-    <section class="hero">
-        <div class="hero__bg" style="background-image: url('{{ asset('assets/images/hero-atelier.jpg') }}')"></div>
-        <div class="container">
-            <div class="hero__inner">
-                <span class="eyebrow">Professional uniform tailoring · Pune</span>
-                <h1>{{ $site->heroHeadline() }}</h1>
-                <p>{{ $site->heroSupport() }}</p>
-                <div class="btn-row">
-                    <a class="btn btn--gold" href="{{ route('services.index') }}">
-                        Explore Our Services
-                        <x-icon name="arrow-right" />
-                    </a>
-                    <a class="btn btn--outline-light" href="{{ route('contact') }}">Contact Us</a>
-                    <a class="btn btn--text" style="color:#fff" href="{{ route('enquiry.create') }}">
-                        Request a Quote
-                        <x-icon name="arrow-right" />
-                    </a>
+    <section class="hero hero--official">
+        <div class="hero__stage">
+            <div class="hero__bg" role="img" aria-label="{{ $socialPreview['alt'] }} Kings Enterprises: Specialist Customized Tailoring, Shop no 234, UNITAS Fashion Center, Pargenagar, NIBM-Kondhwa Link Road, Pune 48. Phone 9975165154 or 9822895154." style="background-image: url('{{ asset($socialPreview['image_path']) }}')"></div>
+            <img class="hero__banner-img" src="{{ asset($socialPreview['image_path']) }}"
+                 alt="Kings Enterprises official blue and gold banner: Specialist Customized Tailoring, petrol pump, hotel, school, corporate and industrial uniforms, custom Pathani and ethnic wear."
+                 width="{{ $socialPreview['width'] }}" height="{{ $socialPreview['height'] }}"
+                 fetchpriority="high" decoding="async">
+        </div>
+        <div class="hero__actions">
+            <div class="container">
+                <div class="hero__inner">
+                    <div class="hero__copy">
+                        <span class="eyebrow">Professional uniform tailoring · Pune</span>
+                        <h1>{{ $site->heroHeadline() }}</h1>
+                        <p>{{ $site->heroSupport() }}</p>
+                    </div>
+                    <div class="btn-row">
+                        <a class="btn btn--gold" href="{{ route('services.index') }}">
+                            Explore Our Services
+                            <x-icon name="arrow-right" />
+                        </a>
+                        <a class="btn btn--outline-light" href="{{ route('contact') }}">Contact Us</a>
+                        <a class="btn btn--text" style="color:#fff" href="{{ route('enquiry.create') }}">
+                            Request a Quote
+                            <x-icon name="arrow-right" />
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

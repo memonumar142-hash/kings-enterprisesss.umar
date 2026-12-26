@@ -38,6 +38,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Official social sharing preview
+    |--------------------------------------------------------------------------
+    | The blue-and-gold Kings Enterprises banner is used as the homepage hero
+    | visual and as the link preview image on WhatsApp, Facebook, Telegram
+    | and X/Twitter. The file lives in public/images/branding/ so the URL is
+    | stable across deployments.
+    */
+    'social_preview' => [
+        'title' => 'Kings Enterprises | Specialist Customized Tailoring',
+        'description' => 'Kings Enterprises – Professional uniform manufacturing and customized tailoring since 2010. Specializing in petrol pump uniforms, hotel uniforms, school uniforms, corporate uniforms and customized ethnic wear.',
+        'og_description' => 'Professional uniform manufacturing and customized tailoring since 2010.',
+        'twitter_description' => 'Professional uniform manufacturing and customized tailoring.',
+        'url' => 'https://kings-enterprisesss.vercel.app/',
+        'image_path' => 'images/branding/kings-enterprises-social-preview.webp',
+        'image' => 'https://kings-enterprisesss.vercel.app/images/branding/kings-enterprises-social-preview.webp',
+        'width' => 1344,
+        'height' => 756,
+        'type' => 'image/webp',
+        'alt' => 'Official Kings Enterprises blue and gold promotional banner.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Appointment services
     |--------------------------------------------------------------------------
     | Customers choose one of these when they book a measurement appointment.

@@ -7,6 +7,8 @@
     <link rel="preload" as="image" href="{{ asset('assets/images/school-uniform.jpg') }}" fetchpriority="high">
 @endpush
 
+@php($hpclCover = collect($fuelCompanies)->firstWhere('slug', 'hpcl')['cover_image'] ?? null)
+
 @section('content')
     <section class="ph" aria-labelledby="homeHeroTitle">
         <div class="ph__decor" aria-hidden="true">
@@ -58,7 +60,7 @@
                     <div class="ph__cards">
                         <a class="ph-card ph-card--petrol" href="{{ route('fuel.index') }}" data-tilt>
                             <div class="ph-card__media">
-                                <img src="{{ asset('assets/images/corporate-uniform.jpg') }}" alt="Tailored navy uniform shirts and trousers for petrol pump teams" width="1184" height="880" decoding="async">
+                                <img src="{{ $hpclCover ?: asset('assets/images/corporate-uniform.jpg') }}" alt="{{ $hpclCover ? 'HPCL uniform photo' : 'Tailored navy uniform shirts and trousers for petrol pump teams' }}" width="1184" height="880" decoding="async">
                             </div>
                             <div class="ph-card__body">
                                 <span class="ph-card__kicker">HPCL · BPCL · IndianOil · MNGL</span>

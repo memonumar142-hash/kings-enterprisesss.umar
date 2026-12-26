@@ -1,4 +1,10 @@
 <article class="fuel-card" style="--fuel-brand: {{ $entry['brand_colour'] }}; --fuel-accent: {{ $entry['accent_colour'] }};" data-tilt>
+    @if (! empty($entry['cover_image']))
+        <div class="fuel-card__media">
+            <img src="{{ $entry['cover_image'] }}" alt="{{ $entry['label'] }} uniform photo" loading="lazy" decoding="async">
+        </div>
+    @endif
+
     <div class="fuel-card__top">
         <div class="fuel-card__logo">
             <img src="{{ asset($entry['logo']) }}"

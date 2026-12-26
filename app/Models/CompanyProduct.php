@@ -185,12 +185,33 @@ class CompanyProduct extends Model
             ->groupBy('company')
             ->pluck('total', 'company');
 
+        // A featured product's first photo becomes the cover image for that
+        // company's collection card. Without a featured product, the first
+        // active product photo is used instead.
+        $featured = static::query()
+            ->active()
+            ->where('is_featured', true)
+            ->ordered()
+            ->get()
+            ->groupBy('company')
+            ->map(fn ($products) => $products->first());
+
+        $firstProducts = static::query()
+            ->active()
+            ->ordered()
+            ->get()
+            ->groupBy('company')
+            ->map(fn ($products) => $products->first());
+
         return collect(config('fuel_companies.companies'))
-            ->map(function (array $company, string $slug) use ($counts) {
+            ->map(function (array $company, string $slug) use ($counts, $featured, $firstProducts) {
                 $company['slug'] = $slug;
                 $company['label'] = $company['name'];
                 $company['product_count'] = (int) ($counts[$slug] ?? 0);
                 $company['url'] = route('fuel.show', $slug);
+
+                $coverProduct = $featured->get($slug) ?? $firstProducts->get($slug);
+                $company['cover_image'] = $coverProduct?->photoUrls()[0] ?? null;
 
                 return $company;
             })

@@ -1339,3 +1339,30 @@ h1, h2, h3 {
         transition: none !important;
     }
 }
+
+/* ---------- Petrol collection cover photos ---------- */
+
+.fuel-card__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(212, 175, 99, 0.12), rgba(8, 21, 43, 0.4));
+    border-bottom: 1px solid rgba(212, 175, 99, 0.18);
+}
+
+.fuel-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+}
+
+.fuel-card:hover .fuel-card__media img {
+    transform: scale(1.05);
+}
+
+@media (max-width: 767px) {
+    .fuel-card__media {
+        aspect-ratio: 16 / 10;
+    }
+}

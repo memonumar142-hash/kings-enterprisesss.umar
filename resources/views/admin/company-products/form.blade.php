@@ -62,7 +62,7 @@
         <div class="card">
             <div class="card__head">
                 <h2>Photos</h2>
-                <span class="hint">The first new photo becomes the cover when the product has none.</span>
+                <span class="hint">The first new photo becomes the cover when the product has none. Mark a product as featured to use its first photo as the cover image for that company's collection card.</span>
             </div>
 
             <div class="upload-box @error('images') has-error @enderror @error('images.*') has-error @enderror" data-upload-box>

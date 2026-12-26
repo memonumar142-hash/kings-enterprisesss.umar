@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\AvailabilityDay;
 use App\Models\Service;
 use App\Models\TimeSlot;
+use App\Services\Email\EmailService;
 use App\Services\NotificationService;
 use App\Support\BookingCalendar;
 use Illuminate\Database\QueryException;
@@ -34,7 +35,7 @@ class AppointmentController extends Controller
         ]);
     }
 
-    public function store(Request $request, NotificationService $notifications): RedirectResponse
+    public function store(Request $request, NotificationService $notifications, EmailService $emails): RedirectResponse
     {
         $serviceSlugs = array_column(config('kings.appointment_services'), 'slug');
 
@@ -130,6 +131,17 @@ class AppointmentController extends Controller
                 'Appointment request received',
                 'We received your request for '.$appointment->service_name.'. The team will confirm it shortly.',
                 route('account.appointments.index')
+            );
+        }
+
+        if ($appointment->email) {
+            $emails->send(
+                'appointment-confirmation',
+                $appointment->email,
+                'Kings Enterprises received your appointment request '.$appointment->reference,
+                ['appointment' => $appointment],
+                'appointment:'.$appointment->id.':requested',
+                ['user_id' => $appointment->user_id]
             );
         }
 

@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Appointment;
 use App\Models\CompanyProduct;
 use App\Models\EmailLog;
 use App\Models\ShopOrder;
+use App\Models\TimeSlot;
 use App\Models\User;
 use App\Services\Email\EmailService;
+use App\Support\BookingCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -470,5 +473,91 @@ class EmailSystemTest extends TestCase
             ->assertSee('order-confirmation')
             ->assertSee('Accepted by provider')
             ->assertSee('re_msg_1');
+    }
+
+    /** @return array{0: string, 1: TimeSlot} */
+    protected function firstOpenSlot(): array
+    {
+        $calendar = BookingCalendar::payload();
+        $day = collect($calendar)->first(fn ($item) => collect($item['slots'])->contains('available', true));
+        $this->assertNotNull($day, 'The seeder must create open appointment days.');
+        $slotData = collect($day['slots'])->firstWhere('available', true);
+
+        return [$day['date'], TimeSlot::findOrFail($slotData['id'])];
+    }
+
+    /** @return array<string, mixed> */
+    protected function appointmentPayload(string $date, int $slotId, array $overrides = []): array
+    {
+        return array_merge([
+            'service' => 'school-uniform-measurement',
+            'name' => 'Asha Patil',
+            'phone' => '+91 9876543210',
+            'email' => 'asha@example.com',
+            'organisation' => 'Sai School',
+            'people_count' => 2,
+            'appointment_date' => $date,
+            'time_slot_id' => $slotId,
+            'appointment_type' => 'shop',
+            'notes' => 'Two students in class 5.',
+            'consent' => '1',
+        ], $overrides);
+    }
+
+    public function test_booking_an_appointment_sends_a_branded_confirmation_email(): void
+    {
+        $this->fakeResend();
+        [$date, $slot] = $this->firstOpenSlot();
+
+        $this->post(route('appointments.store'), $this->appointmentPayload($date, $slot->id))
+            ->assertRedirect();
+
+        $appointment = Appointment::firstOrFail();
+        $log = EmailLog::where('template', 'appointment-confirmation')->firstOrFail();
+
+        $this->assertSame('sent', $log->status);
+        $this->assertSame('asha@example.com', $log->recipient);
+        $this->assertSame('appointment:'.$appointment->id.':requested', $log->dedupe_key);
+        $this->assertStringContainsString($appointment->reference, $log->subject);
+
+        $html = null;
+        Http::assertSent(function ($request) use (&$html) {
+            if (($request['to'] ?? null) === ['asha@example.com']) {
+                $html = $request['html'];
+
+                return true;
+            }
+
+            return false;
+        });
+
+        $this->assertNotNull($html);
+        $this->assertStringContainsString('assets/branding/kings-logo.png', $html);
+        $this->assertStringContainsString('alt="KINGS ENTERPRISES logo"', $html);
+        $this->assertStringContainsString('Appointment request received', $html);
+        $this->assertStringContainsString($appointment->reference, $html);
+        $this->assertStringContainsString('School Uniform Measurement', $html);
+        $this->assertStringContainsString($appointment->appointment_date->format('l, j F Y'), $html);
+        $this->assertStringContainsString($appointment->time_label, $html);
+        $this->assertStringContainsString('Visit the shop', $html);
+        $this->assertStringContainsString('Shop No. 234, 1st Floor', $html);
+        $this->assertStringContainsString('UNITAS Fashion Center', $html);
+        $this->assertStringContainsString('Get directions to our shop', $html);
+        $this->assertStringContainsString('destination_place_id=ChIJ19iUk0jrwjsRSU7RgAqF4B4', $html);
+        $this->assertStringContainsString('+91 9975165154', $html);
+        $this->assertStringContainsString('naved.kings5154@gmail.com', $html);
+    }
+
+    public function test_appointment_booking_without_email_sends_no_confirmation_email(): void
+    {
+        $this->fakeResend();
+        [$date, $slot] = $this->firstOpenSlot();
+
+        $this->post(route('appointments.store'), $this->appointmentPayload($date, $slot->id, ['email' => null]))
+            ->assertRedirect();
+
+        $this->assertSame(1, Appointment::count());
+        $this->assertDatabaseMissing('email_logs', ['template' => 'appointment-confirmation']);
+        Http::assertNothingSent();
     }
 }

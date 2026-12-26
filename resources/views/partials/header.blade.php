@@ -1,5 +1,16 @@
 @php
     $currentPath = '/'.ltrim(request()->path(), '/');
+    $fuelChildren = collect(config('fuel_companies.display_order'))
+        ->map(function (array $row) {
+            $company = config('fuel_companies.companies.'.$row['company']);
+
+            return [
+                'label' => $row['label'] ?? $company['name'],
+                'url' => route('fuel.show', $company['slug']),
+                'logo' => $company['logo'],
+            ];
+        })
+        ->all();
     $navLinks = [
         ['label' => 'Home', 'url' => route('home')],
         ['label' => 'About Us', 'url' => route('about')],
@@ -8,12 +19,7 @@
             'label' => 'Petrol Pump Uniforms',
             'url' => route('fuel.index'),
             'active_pattern' => 'fuel.*',
-            'children' => [
-                ['label' => 'HPCL', 'url' => route('fuel.show', 'hpcl')],
-                ['label' => 'BPCL', 'url' => route('fuel.show', 'bpcl')],
-                ['label' => 'IndianOil', 'url' => route('fuel.show', 'indianoil')],
-                ['label' => 'MNGL', 'url' => route('fuel.show', 'mngl')],
-            ],
+            'children' => $fuelChildren,
         ],
         ['label' => 'Winter Collection', 'url' => route('fuel.winter')],
         ['label' => 'School Uniforms', 'url' => route('services.school')],
@@ -55,11 +61,17 @@
                     <span>Speak to us</span>
                     <strong>{{ $site->phonePrimary() }}</strong>
                 </a>
+                <a class="masthead__quick masthead__quick--call" href="{{ phone_tel($site->phonePrimary()) }}" aria-label="Call Kings Enterprises at {{ $site->phonePrimary() }}">
+                    <x-icon name="phone" />
+                </a>
+                <a class="masthead__quick masthead__quick--wa" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener" aria-label="Chat with Kings Enterprises on WhatsApp">
+                    <x-icon name="whatsapp" />
+                </a>
                 <a class="masthead__cart" href="{{ route('cart.index') }}" aria-label="Shopping cart with {{ $cartCount }} {{ Str::plural('item', $cartCount) }}">
                     <x-icon name="cart" />
                     <span class="masthead__cart-count">{{ $cartCount }}</span>
                 </a>
-                <a class="btn btn--gold btn--sm" href="{{ route('enquiry.create') }}">Request a Quote</a>
+                <a class="btn btn--gold btn--sm masthead__quote" href="{{ route('enquiry.create') }}">Request a Quote</a>
                 <button class="nav-toggle" type="button" data-menu-open aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
                     <x-icon name="menu" />
                 </button>
@@ -87,6 +99,9 @@
                                 @foreach ($link['children'] as $child)
                                     <li>
                                         <a href="{{ $child['url'] }}">
+                                            @if (! empty($child['logo']))
+                                                <img src="{{ asset($child['logo']) }}" alt="" width="34" height="22" loading="lazy" decoding="async">
+                                            @endif
                                             <span>{{ $child['label'] }}</span>
                                             @if (! empty($child['note']))
                                                 <small>{{ $child['note'] }}</small>
@@ -123,7 +138,10 @@
                     <div class="mobile-menu__sub">
                         @foreach ($link['children'] as $child)
                             <a href="{{ $child['url'] }}">
-                                {{ $child['label'] }}
+                                @if (! empty($child['logo']))
+                                    <img src="{{ asset($child['logo']) }}" alt="" width="34" height="22" loading="lazy" decoding="async">
+                                @endif
+                                <span>{{ $child['label'] }}</span>
                                 @if (! empty($child['note']))
                                     <small>{{ $child['note'] }}</small>
                                 @endif
@@ -141,7 +159,7 @@
                 <x-icon name="cart" />
                 Shopping Cart ({{ $cartCount }})
             </a>
-            <a class="btn btn--outline btn--block" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
+            <a class="btn btn--whatsapp btn--block" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
                 <x-icon name="whatsapp" />
                 WhatsApp Enquiry
             </a>

@@ -32,7 +32,7 @@
                 <div class="product-detail__gallery">
                     <div class="product-detail__media" style="--fuel-brand: {{ $company['brand_colour'] }}; --fuel-accent: {{ $company['accent_colour'] }};">
                         @if ($photos)
-                            <img id="productMainPhoto" src="{{ $photos[0] }}" alt="{{ $product->name }}" width="900" height="900">
+                            <img id="productMainPhoto" src="{{ $photos[0] }}" alt="{{ $product->name }}" width="900" height="675" decoding="async">
                         @else
                             <span class="product-detail__placeholder">{{ $company['name'] }}</span>
                         @endif
@@ -46,7 +46,7 @@
                                         data-photo="{{ $url }}"
                                         aria-label="Show photo {{ $index + 1 }}"
                                         @if ($index === 0) aria-current="true" @endif>
-                                    <img src="{{ $url }}" alt="" loading="lazy">
+                                    <img src="{{ $url }}" alt="" loading="lazy" decoding="async">
                                 </button>
                             @endforeach
                         </div>
@@ -133,7 +133,7 @@
                         <p class="small"><strong>Not available online right now.</strong> {{ $product->is_available ? 'This item is out of stock.' : 'This item is marked unavailable.' }} Send an enquiry and our team will help.</p>
                     @endif
 
-                    <div class="btn-row mt-md">
+                    <div class="btn-row btn-row--product mt-md">
                         <a class="btn {{ $product->hasPrice() ? 'btn--outline' : 'btn--gold' }}" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $enquiryCollection, 'product' => $product->name, 'company' => $company['name']]) }}">Request a Quote</a>
                         <a class="btn btn--outline" href="{{ $site->whatsappUrl($whatsappMessage) }}" target="_blank" rel="noopener">
                             <x-icon name="whatsapp" />

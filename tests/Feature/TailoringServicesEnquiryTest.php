@@ -250,9 +250,11 @@ class TailoringServicesEnquiryTest extends TestCase
         $this->get(route('fuel.show', 'mngl'))
             ->assertOk()
             ->assertSee('Maharashtra Natural Gas Limited')
-            ->assertSee(asset('assets/logos/mngl.png'), false);
+            ->assertSee(asset('assets/branding/mngl-logo.png'), false);
 
-        $this->assertFileExists(public_path('assets/logos/mngl.png'));
+        $this->assertFileExists(public_path('assets/branding/mngl-logo.png'));
+        $size = getimagesize(public_path('assets/branding/mngl-logo.png'));
+        $this->assertSame([323, 86], [$size[0], $size[1]], 'The official MNGL logo keeps its original 323x86 size.');
 
         $this->get(route('fuel.winter'))->assertOk();
     }

@@ -28,3 +28,16 @@ Derived browser icons (copies resized from kings-logo.png, same design):
 public/favicon.ico is a copy of favicon-64.png.
 
 Run: php artisan branding:status  to check the logo file and its size.
+
+Petrol pump company logos
+=========================
+
+mngl-logo.png is the official MNGL logo taken from https://www.mngl.in/
+(the header logo file at /assets/frontend/images/logo.png), saved exactly
+as downloaded with its original proportions and colours. It is the single
+source for the MNGL collection card, collection page, product pages, menu
+and footer. Do not redraw, recolour or stretch it. The old hand-drawn
+public/assets/logos/mngl.svg recreation was removed for this reason.
+
+HPCL, BPCL and IndianOil logos stay in public/assets/logos/ as official
+company logo files. Keep each logo with its own brand only.

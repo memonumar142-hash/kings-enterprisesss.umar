@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Petrol Pump Uniforms')
+@section('title', 'Petrol Pump Collections')
 @section('description', 'Dedicated uniform clothing collections for HPCL, BPCL, IndianOil and MNGL petrol pump teams, tailored by Kings Enterprises, Pune.')
 
 @section('content')
@@ -8,19 +8,27 @@
         <div class="container">
             @include('partials.breadcrumbs', ['items' => [
                 ['label' => 'Home', 'url' => route('home')],
-                ['label' => 'Petrol Pump Uniforms'],
+                ['label' => 'Petrol Pump Collections'],
             ]])
-            <h1>Petrol Pump Uniforms</h1>
-            <p>Choose a company to open its own clothing collection. Every company keeps a separate collection, so new uniforms added to one company never appear under another.</p>
+            <span class="eyebrow">Petrol Pump Uniforms</span>
+            <h1>Petrol Pump Collections</h1>
+            <p>Four dedicated uniform collections for HPCL, BPCL, IndianOil and MNGL teams. Every company keeps its own collection, so new uniforms added to one company never appear under another.</p>
+            <div class="btn-row page-hero__actions">
+                <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => 'corporate', 'product' => 'Petrol pump uniforms']) }}">Request a Quote</a>
+                <a class="btn btn--outline-light" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
+                    <x-icon name="whatsapp" />
+                    WhatsApp Enquiry
+                </a>
+            </div>
         </div>
     </section>
 
-    <section class="section section--white">
+    <section class="section section--white" id="collections">
         <div class="container">
             <div class="section-head reveal">
-                <span class="eyebrow">Company collections</span>
-                <h2>One collection for each petrol company.</h2>
-                <p>HPCL, BPCL, IndianOil and MNGL each have a dedicated page with its own clothing collection.</p>
+                <span class="eyebrow">Explore the brands</span>
+                <h2>Choose your company collection.</h2>
+                <p>Open a brand to see its uniforms, photographs and enquiry options. Each brand has its own page and its own photographs.</p>
             </div>
 
             <div class="fuel-grid">
@@ -50,7 +58,7 @@
                     </div>
                 </div>
                 <div class="split__media split__media--framed reveal">
-                    <img src="{{ asset('assets/images/corporate-uniform.jpg') }}" alt="Corporate staff uniform made by Kings Enterprises" width="1184" height="880" loading="lazy">
+                    <img src="{{ asset('assets/images/corporate-uniform.jpg') }}" alt="Corporate staff uniform made by Kings Enterprises" width="1184" height="880" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>

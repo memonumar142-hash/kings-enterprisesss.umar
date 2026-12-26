@@ -9,7 +9,7 @@
     ]);
 
     $footerFuelCompanies = collect(config('fuel_companies.companies'))
-        ->map(fn ($company, $slug) => ['label' => $company['name'], 'url' => route('fuel.show', $slug)]);
+        ->map(fn ($company, $slug) => ['label' => $company['name'], 'url' => route('fuel.show', $slug), 'logo' => $company['logo']]);
 
     $footerAddressLines = $site->addressLines();
     $footerAddressRest = implode(', ', array_slice($footerAddressLines, 1));
@@ -40,7 +40,12 @@
                 <h4>Petrol Pump Uniforms</h4>
                 <ul class="footer__links">
                     @foreach ($footerFuelCompanies as $company)
-                        <li><a href="{{ $company['url'] }}">{{ $company['label'] }}</a></li>
+                        <li>
+                            <a class="footer__fuel-link" href="{{ $company['url'] }}">
+                                <img src="{{ asset($company['logo']) }}" alt="" width="34" height="22" loading="lazy" decoding="async">
+                                <span>{{ $company['label'] }}</span>
+                            </a>
+                        </li>
                     @endforeach
                     <li><a href="{{ route('fuel.winter') }}">Winter Collection</a></li>
                 </ul>

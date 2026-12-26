@@ -8,6 +8,7 @@
     $modelPhotos = \App\Support\CollectionMedia::modelPhotos($company['slug']);
     $winterPhotos = \App\Support\CollectionMedia::winterPhotos($company['slug']);
     $intro = $company['intro'] ?? null;
+    $quoteUrl = route('quotes.create', ['category' => 'corporate', 'collection' => $company['slug'] === 'indianoil' ? 'iocl' : $company['slug'], 'service' => $company['slug'], 'product' => $company['name'].' uniforms']);
     $enquiryMessage = \App\Services\WhatsAppMessage::build([
         'service' => $company['name'].' uniform collection',
         'organisation' => $company['legal_name'],
@@ -19,25 +20,32 @@
         <div class="container">
             @include('partials.breadcrumbs', ['items' => [
                 ['label' => 'Home', 'url' => route('home')],
-                ['label' => 'Petrol Pump Uniforms', 'url' => route('fuel.index')],
+                ['label' => 'Petrol Pump Collections', 'url' => route('fuel.index')],
                 ['label' => $company['name']],
             ]])
 
             <div class="company-hero">
                 <div class="company-hero__logo">
-                    <img src="{{ asset($company['logo']) }}" alt="{{ $company['legal_name'] }} logo">
+                    <img src="{{ asset($company['logo']) }}" alt="{{ $company['legal_name'] }} logo" width="160" height="84" decoding="async">
                 </div>
-                <div>
+                <div class="company-hero__text">
                     <span class="eyebrow">{{ $company['legal_name'] }}</span>
                     <h1>{{ $company['name'] }} Uniforms</h1>
                     <p>
                         {{ $company['tagline'] }}.
                         @if (($company['product_count'] ?? 0) > 0)
-                            {{ $company['product_count'] }} {{ Str::plural('item', $company['product_count']) }} in this collection.
+                            {{ $company['product_count'] }} {{ Str::plural('product', $company['product_count']) }} in this collection.
                         @else
-                            This collection is empty for now.
+                            Tailored uniforms are made to order. Send your staff count and size list for a quotation.
                         @endif
                     </p>
+                    <div class="company-hero__actions">
+                        <a class="btn btn--gold btn--sm" href="{{ $quoteUrl }}">Request a Quote</a>
+                        <a class="btn btn--outline-light btn--sm" href="{{ $site->whatsappUrl($enquiryMessage) }}" target="_blank" rel="noopener">
+                            <x-icon name="whatsapp" />
+                            WhatsApp Enquiry
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -55,8 +63,23 @@
                             <p class="collection-intro__lede">{{ $intro }}</p>
                         @endif
 
+                        <ul class="collection-highlights">
+                            <li>
+                                <x-icon name="ruler" />
+                                <span><strong>Made to measure</strong> Each staff member is measured for a neat fit.</span>
+                            </li>
+                            <li>
+                                <x-icon name="users" />
+                                <span><strong>Bulk orders</strong> Clear pricing for teams of every size.</span>
+                            </li>
+                            <li>
+                                <x-icon name="setup" />
+                                <span><strong>Repeat supply</strong> Easy reorders when new staff join.</span>
+                            </li>
+                        </ul>
+
                         <div class="btn-row mt-md">
-                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $company['slug'] === 'indianoil' ? 'iocl' : $company['slug'], 'service' => $company['slug'], 'product' => $company['name'].' uniforms']) }}">
+                            <a class="btn btn--gold" href="{{ $quoteUrl }}">
                                 Product enquiry
                             </a>
                             <a class="btn btn--outline" href="{{ $site->whatsappUrl($enquiryMessage) }}" target="_blank" rel="noopener">
@@ -170,7 +193,7 @@
                 </form>
 
                 <p class="fuel-toolbar__count" aria-live="polite">
-                    Showing {{ $products->count() }} of {{ $company['product_count'] ?? 0 }} {{ Str::plural('item', $company['product_count'] ?? 0) }}
+                    Showing {{ $products->count() }} of {{ $company['product_count'] ?? 0 }} {{ Str::plural('product', $company['product_count'] ?? 0) }}
                 </p>
             </div>
 
@@ -195,7 +218,9 @@
 
             @if ($products->isEmpty() && $winterProducts->isEmpty())
                 <div class="empty-collection reveal">
-                    <div class="empty-collection__mark" aria-hidden="true">{{ Str::upper(Str::substr($company['name'], 0, 5)) }}</div>
+                    <div class="empty-collection__logo">
+                        <img src="{{ asset($company['logo']) }}" alt="{{ $company['legal_name'] }} logo" width="160" height="84" loading="lazy" decoding="async">
+                    </div>
                     @if ($search !== '' || $category !== '')
                         <h2>No items match this filter.</h2>
                         <p>Try a different word, or clear the filter to see the full {{ $company['name'] }} collection.</p>
@@ -204,10 +229,22 @@
                         <span class="eyebrow">Collection in preparation</span>
                         <h2>New Collection Coming Soon</h2>
                         <p>The {{ $company['name'] }} clothing collection is being prepared. Uniform photographs, sizes and details will appear here once the company approves them.</p>
-                        <div class="btn-row">
-                            <a class="btn btn--gold" href="{{ route('quotes.create', ['category' => 'corporate', 'collection' => $company['slug'] === 'indianoil' ? 'iocl' : $company['slug'], 'product' => $company['name'].' uniforms']) }}">Request a Quote</a>
-                            <a class="btn btn--outline" href="{{ route('fuel.index') }}">Browse other companies</a>
+                        <p class="empty-collection__note">Need uniforms now? We tailor shirts, trousers, jackets and full uniform sets for petrol pump teams. Share your staff count, size list and company name for a quotation.</p>
+                        <div class="btn-row empty-collection__actions">
+                            <a class="btn btn--gold" href="{{ $quoteUrl }}">Request a Quote</a>
+                            <a class="btn btn--outline" href="{{ $site->whatsappUrl($enquiryMessage) }}" target="_blank" rel="noopener">
+                                <x-icon name="whatsapp" />
+                                WhatsApp Enquiry
+                            </a>
+                            <a class="btn btn--outline" href="{{ phone_tel($site->phonePrimary()) }}">
+                                <x-icon name="phone" />
+                                Call Now
+                            </a>
                         </div>
+                        <a class="link-arrow empty-collection__link" href="{{ route('fuel.index') }}">
+                            Browse other companies
+                            <x-icon name="arrow-right" />
+                        </a>
                     @endif
                 </div>
             @elseif ($products->isNotEmpty())
@@ -234,10 +271,10 @@
                        href="{{ route('fuel.show', $item['slug']) }}"
                        style="--fuel-brand: {{ $item['brand_colour'] }};"
                        @if ($item['slug'] === $company['slug']) aria-current="page" @endif>
-                        <img src="{{ asset($item['logo']) }}" alt="{{ $item['legal_name'] }} logo" loading="lazy">
+                        <img src="{{ asset($item['logo']) }}" alt="{{ $item['legal_name'] }} logo" loading="lazy" decoding="async">
                         <span>
                             <strong>{{ $item['name'] }}</strong>
-                            <small>{{ $item['product_count'] > 0 ? $item['product_count'].' '.Str::plural('item', $item['product_count']) : 'Coming soon' }}</small>
+                            <small>{{ $item['product_count'] > 0 ? $item['product_count'].' '.Str::plural('product', $item['product_count']) : 'Coming soon' }}</small>
                         </span>
                     </a>
                 @endforeach

@@ -3020,12 +3020,13 @@ html:not(.js) .wizard-nav {
 
 /* ---------- Reveal animations ---------- */
 
-.reveal {
+.js .reveal {
     opacity: 0;
-    transform: translateY(22px);
-    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    transform: translateY(16px);
+    transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
 }
 
+.js .reveal.is-visible,
 .reveal.is-visible {
     opacity: 1;
     transform: none;
@@ -3044,9 +3045,10 @@ html:not(.js) .wizard-nav {
         transition-duration: 0.01ms !important;
     }
 
+    .js .reveal,
     .reveal {
-        opacity: 1;
-        transform: none;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
 
@@ -5350,4 +5352,1567 @@ main {
 
 .footer__contact .footer__address .footer__shop-rest {
     display: block;
+}
+
+/* ==========================================================================
+   Premium responsive upgrade — petrol pump collections, mobile and tablet
+   ========================================================================== */
+
+:root {
+    --radius-card: 16px;
+    --radius-btn: 8px;
+    --radius-input: 8px;
+}
+
+/* ---------- Buttons, inputs and cards ---------- */
+
+.btn {
+    border-radius: var(--radius-btn);
+    min-height: 44px;
+    padding: 13px 24px;
+}
+
+.btn--sm {
+    min-height: 38px;
+    padding: 10px 18px;
+}
+
+.btn--text {
+    min-height: 0;
+    padding: 8px 0;
+    border-radius: 0;
+}
+
+.btn--whatsapp {
+    background: #25d366;
+    border-color: #25d366;
+    color: #06281a;
+}
+
+.btn--whatsapp:hover {
+    background: #1ebe5a;
+    border-color: #1ebe5a;
+    color: #06281a;
+}
+
+.input,
+.select,
+.textarea,
+.fuel-search__input,
+.assistant__form input {
+    border-radius: var(--radius-input);
+}
+
+.fuel-card,
+.fuel-product,
+.service-card,
+.info-panel,
+.uniform-card,
+.form-card,
+.empty-collection,
+.company-hero__logo,
+.product-detail__media,
+.model-showcase__main,
+.winter-grid__item,
+.winter-company__empty,
+.quote-contact__card {
+    border-radius: var(--radius-card);
+}
+
+/* ---------- Header and navigation ---------- */
+
+.masthead__actions {
+    gap: 12px;
+}
+
+.masthead__quick {
+    display: none;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--navy);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.masthead__quick:hover {
+    border-color: var(--gold);
+    color: var(--gold-ink);
+    background: #fdfbf5;
+}
+
+.masthead__quick svg {
+    width: 19px;
+    height: 19px;
+}
+
+.masthead .masthead__cart {
+    border-radius: 10px;
+}
+
+.nav-toggle {
+    border-radius: 10px;
+}
+
+.nav-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-dropdown a img {
+    width: 32px;
+    height: 21px;
+    padding: 2px;
+    object-fit: contain;
+    flex: none;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.mobile-menu__head .brand__logo {
+    height: 46px;
+}
+
+.mobile-menu__nav > a {
+    padding: 12px 2px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+}
+
+.mobile-menu__sub {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 0 12px;
+}
+
+.mobile-menu__sub a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 10px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px;
+    background: var(--warm-white);
+    font-size: 10px !important;
+    letter-spacing: 0.07em !important;
+}
+
+.mobile-menu__sub a img {
+    width: 30px;
+    height: 20px;
+    padding: 2px;
+    object-fit: contain;
+    flex: none;
+    background: #fff;
+    border: 1px solid rgba(16, 28, 50, 0.08);
+    border-radius: 4px;
+}
+
+.mobile-menu__sub a span {
+    flex: 1;
+}
+
+.mobile-menu__sub a small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+
+.mobile-menu__foot {
+    padding: 16px 18px 22px;
+    gap: 10px;
+}
+
+.mobile-menu__contact a {
+    min-height: 36px;
+}
+
+/* ---------- Petrol pump collections ---------- */
+
+.fuel-spotlight {
+    background: radial-gradient(circle at 12% 0%, rgba(201, 164, 92, 0.16), transparent 42%), var(--navy);
+    color: var(--muted-light);
+}
+
+.fuel-spotlight .section-head p {
+    color: var(--muted-light);
+}
+
+.fuel-spotlight .link-arrow {
+    color: var(--white);
+}
+
+.fuel-spotlight .link-arrow:hover {
+    color: var(--gold-light);
+}
+
+.fuel-spotlight__footer {
+    margin-top: 24px;
+}
+
+.fuel-spotlight .fuel-card {
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.22);
+}
+
+.fuel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.fuel-card {
+    border: 1px solid rgba(16, 28, 50, 0.1);
+    box-shadow: 0 10px 26px rgba(16, 28, 50, 0.05);
+}
+
+.fuel-card::before {
+    height: 5px;
+    background: linear-gradient(90deg, var(--fuel-brand, var(--navy)), var(--fuel-accent, var(--gold)));
+}
+
+.fuel-card:hover,
+.fuel-card:focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 50px rgba(16, 28, 50, 0.16);
+}
+
+.fuel-card__top {
+    display: block;
+    padding: 16px 16px 0;
+}
+
+.fuel-card__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 92px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid rgba(16, 28, 50, 0.08);
+    border-radius: 12px;
+}
+
+.fuel-card__logo img {
+    max-width: 100%;
+    max-height: 66px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.fuel-card__body {
+    padding: 14px 18px 18px;
+}
+
+.fuel-card__legal {
+    min-height: 2.7em;
+    margin-bottom: 4px;
+    font-size: 8.5px;
+    line-height: 1.4;
+    letter-spacing: 0.11em;
+}
+
+.fuel-card__body h3 {
+    font-size: 1.62rem;
+    margin-bottom: 8px;
+}
+
+.fuel-card__body p {
+    flex: 1;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.fuel-card__count {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    margin: auto 0 12px;
+    padding: 5px 10px;
+    border: 1px solid rgba(16, 28, 50, 0.1);
+    border-radius: 999px;
+    background: var(--warm-white);
+    color: var(--fuel-brand, var(--gold-ink));
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
+    line-height: 1.4;
+}
+
+.fuel-card__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fuel-accent, var(--gold));
+    flex: none;
+}
+
+.fuel-card__count--live {
+    background: #f1f8f1;
+    border-color: #cfe3cf;
+}
+
+.fuel-card__cta {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: var(--radius-btn);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+}
+
+.fuel-card:hover .fuel-card__cta {
+    border-color: var(--fuel-brand, var(--navy));
+    color: var(--fuel-brand, var(--navy));
+    background: #fff;
+}
+
+/* ---------- Company collection pages ---------- */
+
+.page-hero--company {
+    border-bottom: 4px solid var(--fuel-accent, var(--gold));
+    background-image: linear-gradient(118deg, var(--navy) 0%, var(--navy) 46%, var(--fuel-brand, var(--navy)) 210%);
+}
+
+.company-hero {
+    gap: 22px;
+}
+
+.company-hero__logo {
+    width: 184px;
+    height: 116px;
+    padding: 16px 18px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
+.company-hero__logo img {
+    max-width: 140px;
+    max-height: 78px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.company-hero__text {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.company-hero h1 {
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    margin-bottom: 8px;
+}
+
+.company-hero p {
+    max-width: 580px;
+    margin: 0 0 16px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+
+.company-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.collection-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 22px 0 0;
+}
+
+.collection-highlights li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 14px;
+    border: 1px solid rgba(16, 28, 50, 0.1);
+    border-radius: 12px;
+    background: var(--warm-white);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.collection-highlights svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gold-ink);
+    flex: none;
+    margin-top: 1px;
+}
+
+.collection-highlights strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--navy);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.empty-collection {
+    border-style: dashed;
+    border-color: rgba(16, 28, 50, 0.18);
+}
+
+.empty-collection__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 148px;
+    height: 92px;
+    margin: 0 auto 20px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.empty-collection__logo img {
+    max-width: 100%;
+    max-height: 56px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.empty-collection__note {
+    max-width: 580px;
+    margin: -10px auto 22px !important;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--warm-white);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--charcoal) !important;
+}
+
+.empty-collection__link {
+    margin-top: 18px;
+}
+
+.fuel-toolbar {
+    gap: 12px;
+}
+
+.fuel-search {
+    flex: 1 1 320px;
+}
+
+.fuel-search__input {
+    flex: 1 1 200px;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.fuel-toolbar__count {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+}
+
+.filter-bar {
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.filter-chip {
+    min-height: 38px;
+}
+
+/* ---------- Product grid and switcher ---------- */
+
+.fuel-products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.fuel-products--related {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fuel-product {
+    border-radius: var(--radius-card);
+    border-color: rgba(16, 28, 50, 0.1);
+}
+
+.fuel-product__media {
+    aspect-ratio: 4 / 3;
+    background: #f3f0e9;
+}
+
+.fuel-product__body {
+    padding: 16px 18px 18px;
+}
+
+.fuel-product__body .link-arrow + .link-arrow {
+    margin-top: 8px;
+}
+
+.fuel-switcher {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.fuel-switcher__item {
+    padding: 14px 16px;
+    min-height: 72px;
+    border-radius: 12px;
+    border-top-width: 3px;
+}
+
+.fuel-switcher__item img {
+    max-width: 58px;
+    max-height: 42px;
+}
+
+.fuel-switcher__item strong {
+    font-size: 1.15rem;
+}
+
+/* ---------- Product detail ---------- */
+
+.product-detail {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(24px, 4vw, 56px);
+}
+
+.product-detail__media {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card);
+}
+
+.product-detail__body h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+
+.product-thumbs__item {
+    border-radius: 10px;
+}
+
+/* ---------- Footer ---------- */
+
+.footer__top {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 1.35fr;
+    gap: 36px;
+}
+
+.footer__fuel-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer__fuel-link img {
+    width: auto;
+    max-width: 30px;
+    height: 18px;
+    padding: 2px;
+    object-fit: contain;
+    flex: none;
+    background: #fff;
+    border-radius: 3px;
+}
+
+/* ==========================================================================
+   Tablet layout (768px to 1180px)
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+    .masthead__quick {
+        display: inline-grid;
+    }
+
+    .fuel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .fuel-products,
+    .fuel-products--related {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .fuel-switcher {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .collection-highlights {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .footer__top {
+        grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+        gap: 32px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+    .masthead__inner {
+        padding: 12px 24px;
+    }
+
+    .masthead .brand__logo {
+        height: 60px;
+    }
+
+    .footer__top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 30px;
+    }
+
+    .footer__top > :first-child,
+    .footer__top > :last-child {
+        grid-column: 1 / -1;
+    }
+
+    .footer__contact {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer__about {
+        max-width: 560px;
+    }
+
+    .values-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-detail {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1023px) {
+    .service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .company-hero__logo {
+        width: 164px;
+        height: 108px;
+    }
+
+    .company-hero__logo img {
+        max-width: 122px;
+        max-height: 72px;
+    }
+}
+
+/* ==========================================================================
+   Mobile layout (767px and below)
+   ========================================================================== */
+
+@media (max-width: 767px) {
+    .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    /* Compact header: logo, call, cart and menu only. */
+    .topbar {
+        display: none;
+    }
+
+    .site-header {
+        box-shadow: 0 1px 0 rgba(16, 28, 50, 0.08);
+    }
+
+    .site-header.is-scrolled {
+        box-shadow: 0 8px 26px rgba(16, 28, 50, 0.12);
+    }
+
+    .masthead__inner {
+        min-height: 62px;
+        padding: 8px 16px;
+        gap: 10px;
+    }
+
+    .site-header.is-scrolled .masthead__inner {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .masthead .brand__logo {
+        height: 48px;
+    }
+
+    .site-header.is-scrolled .masthead .brand__logo {
+        height: 42px;
+    }
+
+    .masthead__call {
+        display: none;
+    }
+
+    .masthead__actions {
+        gap: 8px;
+    }
+
+    .masthead__quote {
+        display: none;
+    }
+
+    .masthead__quick,
+    .masthead .masthead__cart,
+    .nav-toggle {
+        display: inline-grid;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+
+    .masthead__quick svg,
+    .masthead .masthead__cart svg,
+    .nav-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .mobile-menu__panel {
+        width: min(420px, 94vw);
+    }
+
+    /* Typography and sections. */
+    .section {
+        padding: 46px 0;
+    }
+
+    .section-head {
+        margin-bottom: 26px;
+    }
+
+    h2 {
+        font-size: clamp(1.68rem, 6.2vw, 2.05rem);
+    }
+
+    h3 {
+        font-size: 1.25rem;
+    }
+
+    .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.17em;
+        margin-bottom: 12px;
+    }
+
+    .eyebrow::before {
+        width: 22px;
+    }
+
+    .page-hero {
+        padding: 32px 0 34px;
+    }
+
+    .page-hero h1 {
+        font-size: clamp(1.85rem, 7.4vw, 2.45rem);
+        margin-bottom: 10px;
+    }
+
+    .page-hero p {
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .page-hero__actions {
+        margin-top: 18px;
+    }
+
+    .breadcrumbs {
+        gap: 6px;
+        margin-bottom: 14px;
+        font-size: 8.8px;
+        letter-spacing: 0.09em;
+    }
+
+    /* Hero. */
+    .hero__inner {
+        min-height: 0;
+        padding: 44px 0 36px;
+    }
+
+    .hero h1 {
+        font-size: clamp(2rem, 8.8vw, 2.65rem);
+        line-height: 1.08;
+        margin-bottom: 18px;
+    }
+
+    .hero p {
+        margin-bottom: 24px;
+        font-size: 0.97rem;
+        line-height: 1.65;
+    }
+
+    .hero .btn-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .hero .btn-row .btn {
+        width: 100%;
+    }
+
+    .hero .btn-row .btn--text {
+        min-height: 40px;
+    }
+
+    .hero__meta {
+        background: rgba(11, 20, 35, 0.72);
+    }
+
+    .hero__meta-inner {
+        grid-template-columns: 1fr;
+    }
+
+    .hero__meta-item {
+        gap: 12px;
+        padding: 13px 2px;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .hero__meta-item strong {
+        margin-bottom: 2px;
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+    }
+
+    .hero__meta-item svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    /* Split sections. */
+    .split {
+        gap: 22px;
+    }
+
+    .split__media img {
+        height: 230px;
+        border-radius: 12px;
+    }
+
+    .split__media--framed::before {
+        display: none;
+    }
+
+    .split__badge {
+        left: 10px;
+        bottom: 10px;
+        max-width: calc(100% - 20px);
+        padding: 10px 12px;
+    }
+
+    .split__badge span {
+        margin-bottom: 2px;
+        font-size: 8.5px;
+        letter-spacing: 0.14em;
+    }
+
+    .split__badge strong {
+        font-size: 14.5px;
+    }
+
+    .home-emblem {
+        height: 72px;
+        margin-bottom: 14px;
+    }
+
+    .btn-row {
+        gap: 10px;
+    }
+
+    .link-arrow {
+        padding: 6px 0;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+    }
+
+    /* Services and values. */
+    .service-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .service-card__media {
+        aspect-ratio: 16 / 9;
+    }
+
+    .service-card__body {
+        padding: 20px 18px;
+    }
+
+    .service-card h3 {
+        font-size: 1.32rem;
+    }
+
+    .values-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .value-card {
+        padding: 22px 18px;
+    }
+
+    .value-card__icon {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 14px;
+    }
+
+    /* Gallery. */
+    .gallery-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 132px;
+        gap: 10px;
+    }
+
+    .gallery-strip__item:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+
+    .gallery-strip__item span {
+        padding: 24px 12px 10px;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Petrol pump collections on phones: two columns, one on very small screens. */
+    .fuel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .fuel-card {
+        border-radius: 14px;
+    }
+
+    .fuel-card__top {
+        padding: 12px 12px 0;
+    }
+
+    .fuel-card__logo {
+        height: 78px;
+        padding: 8px 10px;
+        border-radius: 10px;
+    }
+
+    .fuel-card__logo img {
+        max-height: 52px;
+    }
+
+    .fuel-card__body {
+        padding: 10px 12px 12px;
+    }
+
+    .fuel-card__legal {
+        min-height: 4.1em;
+        margin-bottom: 2px;
+        font-size: 8px;
+        line-height: 1.35;
+        letter-spacing: 0.06em;
+    }
+
+    .fuel-card__body h3 {
+        margin-bottom: 6px;
+        font-size: 1.42rem;
+    }
+
+    .fuel-card__body p {
+        margin-bottom: 10px;
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .fuel-card__count {
+        margin-bottom: 10px;
+        padding: 4px 8px;
+        font-size: 7.8px;
+        letter-spacing: 0.06em;
+    }
+
+    .fuel-card__cta {
+        min-height: 42px;
+        padding: 8px 6px;
+        gap: 5px;
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+    }
+
+    .fuel-card__cta svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .fuel-spotlight__footer {
+        margin-top: 18px;
+    }
+
+    /* Company collection page. */
+    .company-hero {
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .company-hero__logo {
+        width: 110px;
+        height: 78px;
+        padding: 9px 10px;
+        border-radius: 12px;
+    }
+
+    .company-hero__logo img {
+        max-width: 92px;
+        max-height: 56px;
+    }
+
+    .company-hero__text {
+        flex: 1 1 180px;
+    }
+
+    .company-hero h1 {
+        font-size: clamp(1.75rem, 7vw, 2.2rem);
+        margin-bottom: 6px;
+    }
+
+    .company-hero p {
+        margin-bottom: 12px;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    .company-hero__actions {
+        gap: 8px;
+    }
+
+    .company-hero__actions .btn {
+        flex: 1 1 auto;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .collection-highlights {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .collection-highlights li {
+        align-items: center;
+        padding: 11px 12px;
+    }
+
+    .collection-highlights strong {
+        display: inline;
+        margin-right: 4px;
+    }
+
+    .collection-intro {
+        padding-top: 36px;
+        padding-bottom: 36px;
+    }
+
+    .model-showcase__main img {
+        max-height: 460px;
+    }
+
+    .model-thumbs__item {
+        width: 58px;
+        height: 72px;
+    }
+
+    .empty-collection {
+        padding: 30px 16px 28px;
+    }
+
+    .empty-collection__logo {
+        width: 126px;
+        height: 80px;
+        margin-bottom: 16px;
+    }
+
+    .empty-collection__note {
+        font-size: 12.5px;
+        padding: 11px 12px;
+    }
+
+    .empty-collection__actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .empty-collection__actions .btn {
+        width: 100%;
+    }
+
+    .fuel-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .fuel-search {
+        flex: none;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .fuel-search__input {
+        flex: 1 1 0;
+        padding: 11px 12px;
+        font-size: 16px;
+    }
+
+    .fuel-search .btn {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .fuel-toolbar__count {
+        font-size: 9px;
+    }
+
+    .filter-bar {
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .filter-chip {
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 9px;
+    }
+
+    .fuel-products,
+    .fuel-products--related {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .fuel-product__body {
+        padding: 14px 14px 16px;
+    }
+
+    .fuel-product__body p {
+        font-size: 13px;
+    }
+
+    .fuel-switcher {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .fuel-switcher__item {
+        min-height: 66px;
+        padding: 12px 14px;
+    }
+
+    /* Product detail. */
+    .product-detail {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .product-detail__media {
+        aspect-ratio: 4 / 3;
+    }
+
+    .product-thumbs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .product-thumbs__item {
+        flex: 0 0 auto;
+        width: 66px;
+        height: 66px;
+    }
+
+    .product-detail__body h2 {
+        font-size: clamp(1.55rem, 6vw, 2rem);
+    }
+
+    .product-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+        margin: 16px 0 6px;
+        padding: 14px 0;
+    }
+
+    .product-detail .btn-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .product-detail .btn-row .btn {
+        width: 100%;
+    }
+
+    /* Forms, buttons and CTA band. */
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .textarea {
+        min-height: 120px;
+    }
+
+    .form-card {
+        padding: 20px 16px;
+        border-radius: 14px;
+    }
+
+    .feature-list {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .stat-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 20px 0 24px;
+    }
+
+    .wizard-step {
+        min-width: 84px;
+        gap: 6px;
+        padding: 10px 8px;
+        font-size: 8.5px;
+        letter-spacing: 0.04em;
+    }
+
+    .cta-band__inner {
+        gap: 22px;
+        padding: 44px 0;
+    }
+
+    .cta-band h2 {
+        font-size: clamp(1.65rem, 6.4vw, 2.05rem);
+    }
+
+    .cta-band__actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .cta-band__actions .btn {
+        width: 100%;
+        flex: none;
+    }
+
+    /* Footer on phones. */
+    .footer {
+        font-size: 13px;
+    }
+
+    .footer__top {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 38px 0 30px;
+    }
+
+    .footer__top > :first-child,
+    .footer__top > :last-child {
+        grid-column: auto;
+    }
+
+    .footer .brand__logo {
+        height: 76px;
+    }
+
+    .footer h4 {
+        margin-bottom: 10px;
+    }
+
+    .footer__about {
+        margin: 14px 0 18px;
+        max-width: none;
+    }
+
+    .footer__links {
+        gap: 0;
+    }
+
+    .footer__links a {
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .footer__links a:hover {
+        padding-left: 0;
+    }
+
+    .footer__fuel-link {
+        gap: 9px;
+    }
+
+    .footer__contact {
+        gap: 6px;
+    }
+
+    .footer__contact a {
+        min-height: 40px;
+        align-items: center;
+        padding: 6px 0;
+    }
+
+    .footer__contact svg {
+        margin-top: 0;
+    }
+
+    .footer .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 14px !important;
+    }
+
+    .footer .btn-row > .btn {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .footer__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 0 96px;
+        font-size: 11.5px;
+    }
+
+    .footer__legal {
+        gap: 6px 16px;
+    }
+
+    .footer__legal a {
+        display: inline-block;
+        padding: 5px 0;
+    }
+
+    /* Floating assistant and WhatsApp. */
+    .assistant {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .assistant__toggle {
+        justify-content: center;
+        min-width: 46px;
+        min-height: 46px;
+        padding: 10px;
+    }
+
+    .assistant__panel {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 68px;
+        width: auto;
+        max-height: calc(100vh - 88px);
+        max-height: calc(100dvh - 88px);
+        border-radius: 16px;
+    }
+
+    .assistant__head {
+        padding: 13px 14px;
+    }
+
+    .assistant__form input {
+        font-size: 16px;
+    }
+
+    .wa-float {
+        left: 12px;
+        bottom: 12px;
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 10.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .btn-row > .btn:not(.btn--sm) {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .btn {
+        padding: 12px 18px;
+    }
+
+    .btn--sm {
+        padding: 10px 14px;
+    }
+
+    .hero .eyebrow {
+        font-size: 9.5px;
+        letter-spacing: 0.15em;
+    }
+}
+
+@media (max-width: 359px) {
+    .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .masthead__inner {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .masthead__quick--wa {
+        display: none;
+    }
+
+    .fuel-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .fuel-card__legal {
+        min-height: 0;
+    }
+
+    .wa-float {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .wa-float span {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 1.95rem;
+    }
+}
+
+/* ---------- Base tablet/desktop safety for the fuel collection intro ---------- */
+
+@media (min-width: 768px) and (max-width: 1260px) {
+    .company-hero {
+        gap: 24px;
+    }
+
+    .company-hero__text p {
+        font-size: 15px;
+    }
+
+    .fuel-grid {
+        gap: 20px;
+    }
+}
+
+@media (min-width: 1367px) {
+    .container {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    .fuel-card__body h3 {
+        font-size: 1.7rem;
+    }
+}
+
+/* ---------- Final fit and polish ---------- */
+
+/* Keep all desktop navigation links visible without horizontal clipping. */
+@media (min-width: 1261px) {
+    .navbar__inner {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .nav-list {
+        width: 100%;
+        justify-content: center;
+        overflow: visible;
+    }
+
+    .nav-item a {
+        padding: 14px 6px;
+        font-size: 8.6px;
+        letter-spacing: 0.03em;
+    }
+
+    .nav-item a::after {
+        left: 6px;
+        right: 6px;
+    }
+}
+
+/* Phones and tablets: round WhatsApp button so it covers less content. */
+@media (max-width: 1024px) {
+    .wa-float {
+        width: 46px;
+        height: 46px;
+        min-height: 46px;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .wa-float span {
+        display: none;
+    }
+
+    .wa-float svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+@media (min-width: 768px) {
+    .collection-intro {
+        padding: clamp(44px, 5vw, 72px) 0;
+    }
 }

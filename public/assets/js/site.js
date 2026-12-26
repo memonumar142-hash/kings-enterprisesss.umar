@@ -51,9 +51,17 @@
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0.02, rootMargin: '0px 0px -20px 0px' });
 
         revealItems.forEach((item) => observer.observe(item));
+
+        // Safety net: never leave content hidden if the observer misses it.
+        window.setTimeout(() => {
+            revealItems.forEach((item) => {
+                const rect = item.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 1.15) item.classList.add('is-visible');
+            });
+        }, 900);
     } else {
         revealItems.forEach((item) => item.classList.add('is-visible'));
     }

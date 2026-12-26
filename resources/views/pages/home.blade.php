@@ -3,6 +3,10 @@
 @section('title', 'Custom Tailoring & Uniform Solutions in Pune')
 @section('description', 'Kings Enterprises, Kondhwa Khurd, Pune: custom tailoring, school uniforms, corporate, hotel and hospital staff uniforms, and bespoke suits. Book a measurement appointment or request a quotation.')
 
+@push('head')
+    <link rel="preload" as="image" href="{{ asset('assets/images/hero-atelier.jpg') }}">
+@endpush
+
 @section('content')
     <section class="hero">
         <div class="hero__bg" style="background-image: url('{{ asset('assets/images/hero-atelier.jpg') }}')"></div>
@@ -50,6 +54,29 @@
                         </span>
                     </a>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--navy fuel-spotlight" id="petrol-pump-uniforms">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="eyebrow">Petrol pump collections</span>
+                <h2>Uniforms for every major petrol pump company.</h2>
+                <p>HPCL, BPCL, IndianOil and MNGL each have their own collection. Pick a company to see its uniforms, photographs and enquiry options.</p>
+            </div>
+
+            <div class="fuel-grid">
+                @foreach ($fuelCompanies as $entry)
+                    @include('partials.fuel-card', ['entry' => $entry])
+                @endforeach
+            </div>
+
+            <div class="mt-md fuel-spotlight__footer">
+                <a class="link-arrow" href="{{ route('fuel.index') }}">
+                    Open all petrol pump uniform collections
+                    <x-icon name="arrow-right" />
+                </a>
             </div>
         </div>
     </section>
@@ -114,29 +141,6 @@
                     <p>Every uniform goes through the same clear process. Nothing is ordered automatically online.</p>
                 </div>
                 @include('partials.service-process')
-            </div>
-        </div>
-    </section>
-
-    <section class="section section--warm" id="petrol-pump-uniforms">
-        <div class="container">
-            <div class="section-head reveal">
-                <span class="eyebrow">Petrol pump uniforms</span>
-                <h2>A separate collection for each oil company.</h2>
-                <p>HPCL, BPCL, IndianOil and MNGL each keep their own collection, so new uniforms added to one company never appear under another.</p>
-            </div>
-
-            <div class="fuel-grid">
-                @foreach ($fuelCompanies as $entry)
-                    @include('partials.fuel-card', ['entry' => $entry])
-                @endforeach
-            </div>
-
-            <div class="mt-md">
-                <a class="link-arrow" href="{{ route('fuel.index') }}">
-                    Open all petrol pump uniform collections
-                    <x-icon name="arrow-right" />
-                </a>
             </div>
         </div>
     </section>

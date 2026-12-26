@@ -58,7 +58,7 @@
         <p class="assistant__disclaimer">KINGS AI ASSISTANT shares service and contact guidance only. Final prices and appointments are confirmed by our team.</p>
     </div>
 
-    <button class="assistant__toggle" type="button" data-assistant-toggle aria-expanded="false" aria-controls="kingsAssistantPanel">
+    <button class="assistant__toggle" type="button" data-assistant-toggle aria-expanded="false" aria-controls="kingsAssistantPanel" aria-label="Open KINGS AI ASSISTANT">
         @if ($assistantLogo)
             <img class="assistant__toggle-logo" src="{{ $assistantLogo['url'] }}" alt="" width="24" height="24">
         @else

@@ -22,6 +22,7 @@
     <link rel="preload" href="{{ asset("assets/fonts/inter-latin.woff2") }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset("assets/css/fonts.css") }}">
     <link rel="stylesheet" href="{{ asset('assets/css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/premium.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/shop.css') }}">
 
     @include('partials.schema')

@@ -3,45 +3,111 @@
 @section('title', 'Custom Tailoring & Uniform Solutions in Pune')
 @section('description', 'Kings Enterprises, Kondhwa Khurd, Pune: custom tailoring, school uniforms, corporate, hotel and hospital staff uniforms, and bespoke suits. Book a measurement appointment or request a quotation.')
 
-@php($socialPreview = config('kings.social_preview'))
-
 @push('head')
-    <link rel="preload" as="image" href="{{ asset($socialPreview['image_path']) }}" type="{{ $socialPreview['type'] }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('assets/images/school-uniform.jpg') }}" fetchpriority="high">
 @endpush
 
 @section('content')
-    <section class="hero hero--official">
-        <div class="hero__stage">
-            <div class="hero__bg" role="img" aria-label="{{ $socialPreview['alt'] }} Kings Enterprises: Specialist Customized Tailoring, Shop no 234, UNITAS Fashion Center, Pargenagar, NIBM-Kondhwa Link Road, Pune 48. Phone 9975165154 or 9822895154." style="background-image: url('{{ asset($socialPreview['image_path']) }}')"></div>
-            <img class="hero__banner-img" src="{{ asset($socialPreview['image_path']) }}"
-                 alt="Kings Enterprises official blue and gold banner: Specialist Customized Tailoring, petrol pump, hotel, school, corporate and industrial uniforms, custom Pathani and ethnic wear."
-                 width="{{ $socialPreview['width'] }}" height="{{ $socialPreview['height'] }}"
-                 fetchpriority="high" decoding="async">
+    <section class="ph" aria-labelledby="homeHeroTitle">
+        <div class="ph__decor" aria-hidden="true">
+            <span class="ph__glow ph__glow--gold"></span>
+            <span class="ph__glow ph__glow--blue"></span>
+            <span class="ph__grid"></span>
         </div>
-        <div class="hero__actions">
-            <div class="container">
-                <div class="hero__inner">
-                    <div class="hero__copy">
-                        <span class="eyebrow">Professional uniform tailoring · Pune</span>
-                        <h1>{{ $site->heroHeadline() }}</h1>
-                        <p>{{ $site->heroSupport() }}</p>
-                    </div>
-                    <div class="btn-row">
-                        <a class="btn btn--gold" href="{{ route('services.index') }}">
-                            Explore Our Services
+
+        <div class="container">
+            <div class="ph__inner">
+                <div class="ph__copy">
+                    <span class="ph__eyebrow"><span class="ph__pulse" aria-hidden="true"></span> Specialist Customized Tailoring · Since 2010</span>
+                    <h1 class="ph__title" id="homeHeroTitle">Kings <span>Enterprises</span></h1>
+                    <p class="ph__tagline">Specialist Customized Tailoring</p>
+                    <p class="ph__lead">Professional uniform manufacturing and customized tailoring since 2010.</p>
+                    <p class="ph__text">We specialize in premium customized uniforms for petroleum companies, schools, hotels, hospitals, corporate organizations and individuals.</p>
+
+                    <div class="ph__actions">
+                        <a class="btn btn--gold ph__btn" href="{{ route('fuel.index') }}">
+                            Explore Our Collections
                             <x-icon name="arrow-right" />
                         </a>
-                        <a class="btn btn--outline-light" href="{{ route('contact') }}">Contact Us</a>
-                        <a class="btn btn--text" style="color:#fff" href="{{ route('enquiry.create') }}">
+                        <a class="btn btn--ghost-light ph__btn" href="{{ route('enquiry.create') }}">
                             Request a Quote
                             <x-icon name="arrow-right" />
+                        </a>
+                    </div>
+
+                    <dl class="ph__proof">
+                        <div>
+                            <dt>Since 2010</dt>
+                            <dd>Tailoring legacy in Pune</dd>
+                        </div>
+                        <div>
+                            <dt>4 Brands</dt>
+                            <dd>Petrol pump collections</dd>
+                        </div>
+                        <div>
+                            <dt>Made to fit</dt>
+                            <dd>Every uniform, every wearer</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="ph__visual">
+                    <span class="ph__ring ph__ring--one" aria-hidden="true"></span>
+                    <span class="ph__ring ph__ring--two" aria-hidden="true"></span>
+
+                    <div class="ph__cards">
+                        <a class="ph-card ph-card--petrol" href="{{ route('fuel.index') }}" data-tilt>
+                            <div class="ph-card__media">
+                                <img src="{{ asset('assets/images/corporate-uniform.jpg') }}" alt="Tailored navy uniform shirts and trousers for petrol pump teams" width="1184" height="880" decoding="async">
+                            </div>
+                            <div class="ph-card__body">
+                                <span class="ph-card__kicker">HPCL · BPCL · IndianOil · MNGL</span>
+                                <h2>Petrol Pump Uniforms</h2>
+                                <span class="ph-card__link">Explore collection <x-icon name="arrow-right" /></span>
+                            </div>
+                        </a>
+
+                        <a class="ph-card ph-card--hotel" href="{{ route('services.hotel') }}" data-tilt>
+                            <div class="ph-card__media">
+                                <img src="{{ asset('assets/images/hotel-uniform.jpg') }}" alt="Navy hotel uniform waistcoat with gold trim" width="1184" height="880" loading="lazy" decoding="async">
+                            </div>
+                            <div class="ph-card__body">
+                                <span class="ph-card__kicker">Hospitality</span>
+                                <h2>Hotel Uniforms</h2>
+                                <span class="ph-card__link">View collection <x-icon name="arrow-right" /></span>
+                            </div>
+                        </a>
+
+                        <article class="ph-card ph-card--institutional" data-tilt>
+                            <div class="ph-card__media">
+                                <img src="{{ asset('assets/images/school-uniform.jpg') }}" alt="School blazer and striped tie uniform set" width="1184" height="880" decoding="async">
+                            </div>
+                            <div class="ph-card__body">
+                                <span class="ph-card__kicker">Institutional &amp; corporate</span>
+                                <h2>School &amp; Corporate Uniforms</h2>
+                                <span class="ph-card__link ph-card__link--split">
+                                    <a href="{{ route('services.school') }}">School <x-icon name="arrow-right" /></a>
+                                    <a href="{{ route('services.corporate') }}">Corporate <x-icon name="arrow-right" /></a>
+                                </span>
+                            </div>
+                        </article>
+
+                        <a class="ph-card ph-card--ethnic" href="{{ route('services.suits') }}" data-tilt>
+                            <div class="ph-card__media">
+                                <img src="{{ asset('assets/images/bespoke-suit.jpg') }}" alt="Close-up of navy bespoke tailoring with a gold pocket square" width="1184" height="880" loading="lazy" decoding="async">
+                            </div>
+                            <div class="ph-card__body">
+                                <span class="ph-card__kicker">Bespoke tailoring</span>
+                                <h2>Custom Pathani &amp; Ethnic Wear</h2>
+                                <span class="ph-card__link">View bespoke <x-icon name="arrow-right" /></span>
+                            </div>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="hero__meta">
+        <div class="ph__meta hero__meta">
             <div class="container">
                 <div class="hero__meta-inner">
                     <a class="hero__meta-item" href="{{ phone_tel($site->phonePrimary()) }}">
@@ -111,7 +177,8 @@
                              loading="lazy" decoding="async">
                     @endif
                     <span class="eyebrow">The house of Kings</span>
-                    <h2>Tailoring built around the person who wears it.</h2>
+                    <h2>{{ $site->heroHeadline() }}</h2>
+                    <p>{{ $site->heroSupport() }}</p>
                     <p>{{ $site->aboutIntro() }}</p>
                     <ul class="stat-list">
                         <li><x-icon name="check" /> Individual customers and institutions</li>
@@ -143,7 +210,7 @@
             </div>
 
             <div class="text-center mt-lg">
-                <a class="btn btn--outline" href="{{ route('services.index') }}">View All Services</a>
+                <a class="btn btn--outline" href="{{ route('services.index') }}">Explore Our Services</a>
             </div>
 
             <div style="margin-top:clamp(48px, 7vw, 84px)">

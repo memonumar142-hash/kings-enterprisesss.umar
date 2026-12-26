@@ -1,4 +1,4 @@
-<article class="fuel-card" style="--fuel-brand: {{ $entry['brand_colour'] }}; --fuel-accent: {{ $entry['accent_colour'] }};">
+<article class="fuel-card" style="--fuel-brand: {{ $entry['brand_colour'] }}; --fuel-accent: {{ $entry['accent_colour'] }};" data-tilt>
     <div class="fuel-card__top">
         <div class="fuel-card__logo">
             <img src="{{ asset($entry['logo']) }}"
@@ -13,7 +13,7 @@
 
     <div class="fuel-card__body">
         <span class="fuel-card__legal">{{ $entry['legal_name'] }}</span>
-        <h3>{{ $entry['label'] }}</h3>
+        <h3><span class="fuel-card__brandline" aria-hidden="true"></span>{{ $entry['label'] }}</h3>
         <p>{{ $entry['description'] }}</p>
 
         <span @class(['fuel-card__count', 'fuel-card__count--live' => $entry['product_count'] > 0])>

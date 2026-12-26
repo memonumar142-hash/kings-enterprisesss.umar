@@ -50,15 +50,15 @@ class SocialPreviewTest extends TestCase
         $this->assertStringNotContainsString('assets/branding/kings-logo.png" property="og:image"', $html);
     }
 
-    public function test_homepage_hero_uses_the_official_banner(): void
+    public function test_homepage_hero_is_redesigned_without_using_the_banner(): void
     {
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('hero hero--official', false);
-        $response->assertSee('/images/branding/kings-enterprises-social-preview.webp', false);
-        $response->assertDontSee("hero__bg\" style=\"background-image: url('".asset('assets/images/hero-atelier.jpg'), false);
-        $response->assertSee('Explore Our Services');
+        $response->assertDontSee('hero hero--official', false);
+        $response->assertDontSee('hero__bg', false);
+        $response->assertSee('ph__title', false);
+        $response->assertSee('Explore Our Collections');
         $response->assertSee('Request a Quote');
         $response->assertSee('id="petrol-pump-uniforms"', false);
     }

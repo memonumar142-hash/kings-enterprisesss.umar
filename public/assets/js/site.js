@@ -561,6 +561,56 @@
         syncWhatsAppLink();
     });
 
+    /* ---------------- Premium 3D card tilt and hero parallax ---------------- */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (!reduceMotion && finePointer) {
+        document.querySelectorAll('[data-tilt]').forEach((card) => {
+            let frame = null;
+            const max = Number(card.getAttribute('data-tilt')) || 5;
+
+            card.addEventListener('pointermove', (event) => {
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const px = (event.clientX - rect.left) / rect.width - 0.5;
+                const py = (event.clientY - rect.top) / rect.height - 0.5;
+                if (frame) cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => {
+                    card.style.setProperty('--tilt-x', (-py * max * 2).toFixed(2) + 'deg');
+                    card.style.setProperty('--tilt-y', (px * max * 2).toFixed(2) + 'deg');
+                });
+            });
+
+            card.addEventListener('pointerleave', () => {
+                if (frame) cancelAnimationFrame(frame);
+                card.style.removeProperty('--tilt-x');
+                card.style.removeProperty('--tilt-y');
+            });
+        });
+    }
+
+    const hero = document.querySelector('.ph');
+
+    if (hero && !reduceMotion) {
+        const glows = hero.querySelectorAll('.ph__glow');
+        let ticking = false;
+
+        const updateParallax = () => {
+            const offset = Math.min(window.scrollY, 900);
+            glows.forEach((glow, index) => {
+                glow.style.translate = '0 ' + (offset * (index === 0 ? 0.06 : -0.04)).toFixed(1) + 'px';
+            });
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(updateParallax);
+        }, { passive: true });
+    }
+
     /* ---------------- Booking reference copy ---------------- */
     document.querySelectorAll('[data-copy]').forEach((button) => {
         button.addEventListener('click', async () => {

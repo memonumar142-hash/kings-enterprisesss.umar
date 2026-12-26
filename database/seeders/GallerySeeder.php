@@ -19,15 +19,15 @@ class GallerySeeder extends Seeder
             ['Kitchen uniform', 'Chef whites with navy trim and a folded apron.', 'Hotel Uniforms', 'assets/images/chef-uniform.jpg'],
             ['Hospital uniform set', 'Doctor coat and navy scrubs prepared for staff.', 'Hospital Uniforms', 'assets/images/hospital-uniform.jpg'],
             ['Nursing uniform', 'A folded nurse uniform set with a stethoscope.', 'Hospital Uniforms', 'assets/images/nurse-uniform.jpg'],
-            ['Bespoke suit lapel', 'Hand-finished pick stitching and a silk pocket square.', 'Tailored Suits', 'assets/images/bespoke-suit.jpg'],
-            ['Suit rail', 'Navy and charcoal suits ready for fitting.', 'Tailored Suits', 'assets/images/suit-rail.jpg'],
+            ['Bespoke suit lapel', 'Hand-finished pick stitching and a silk pocket square.', 'Custom Suits & Ethnic Wear', 'assets/images/bespoke-suit.jpg'],
+            ['Suit rail', 'Navy and charcoal suits ready for fitting.', 'Custom Suits & Ethnic Wear', 'assets/images/suit-rail.jpg'],
             ['Measurement in progress', 'Taking measurements for a fitted jacket.', 'Tailoring Work', 'assets/images/measuring.jpg'],
             ['Our workroom', 'Cutting table, fabric and tools in the workshop.', 'Tailoring Work', 'assets/images/atelier-workshop.jpg'],
             ['The atelier', 'A finished jacket on the stand, ready for fitting.', 'Tailoring Work', 'assets/images/hero-atelier.jpg'],
         ];
 
         foreach ($items as $index => $item) {
-            GalleryItem::firstOrCreate(
+            GalleryItem::updateOrCreate(
                 ['title' => $item[0]],
                 [
                     'caption' => $item[1],

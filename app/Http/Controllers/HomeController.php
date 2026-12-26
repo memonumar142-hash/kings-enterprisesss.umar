@@ -14,7 +14,21 @@ class HomeController extends Controller
     {
         $services = Service::active()->get();
         $serviceLines = config('kings.service_lines');
-        $gallery = GalleryItem::published()->orderBy('sort_order')->latest('id')->limit(6)->get();
+        $gallery = GalleryItem::published()
+            ->orderBy('sort_order')
+            ->latest('id')
+            ->get()
+            ->map(function (GalleryItem $item) {
+                if ($item->category === 'Tailored Suits') {
+                    $item->category = 'Custom Suits & Ethnic Wear';
+                }
+
+                return $item;
+            })
+            ->unique('category')
+            ->unique('image_path')
+            ->take(5)
+            ->values();
 
         $feedback = Feedback::approved()
             ->where('is_verified', true)

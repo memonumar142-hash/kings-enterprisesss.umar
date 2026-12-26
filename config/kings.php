@@ -144,9 +144,10 @@ return [
     'gallery_categories' => [
         'School Uniforms',
         'Corporate Uniforms',
+        'Petrol Pump Uniforms',
         'Hotel Uniforms',
         'Hospital Uniforms',
-        'Tailored Suits',
+        'Custom Suits & Ethnic Wear',
         'Tailoring Work',
     ],
 

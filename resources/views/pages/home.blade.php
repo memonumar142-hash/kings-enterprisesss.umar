@@ -272,11 +272,11 @@
                 <p>Uniform categories and tailoring detail from our work. Open the gallery to see more.</p>
             </div>
 
-            <div class="gallery-strip reveal">
-                @foreach ($gallery->take(5) as $item)
-                    <a class="gallery-strip__item" href="{{ route('gallery', ['category' => $item->category]) }}">
-                        <img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy">
-                        <span>{{ $item->category }}</span>
+            <div class="gallery-featured reveal">
+                @foreach ($gallery as $item)
+                    <a class="gallery-featured__item" href="{{ route('gallery', ['category' => $item->category]) }}">
+                        <img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
+                        <span class="gallery-featured__label">{{ $item->category }}</span>
                     </a>
                 @endforeach
             </div>

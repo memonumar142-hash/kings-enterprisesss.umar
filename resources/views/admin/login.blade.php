@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Sign In | Kings Enterprises</title>
-    <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/svg+xml">
+    @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,8 +13,13 @@
 </head>
 <body class="login-page">
     <main class="login-card">
+        @php($loginLogo = \App\Support\CollectionMedia::logo())
         <div class="login-brand">
-            <span class="monogram">KE</span>
+            @if ($loginLogo)
+                <img class="login-brand__logo" src="{{ $loginLogo['url'] }}" alt="KINGS ENTERPRISES logo" width="64" height="64">
+            @else
+                <span class="monogram">KE</span>
+            @endif
             <span>
                 <strong>KINGS ENTERPRISES</strong>
                 <span>Admin Console</span>

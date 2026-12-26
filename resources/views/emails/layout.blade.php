@@ -1,3 +1,6 @@
+@php
+    $emailLogo = \App\Support\CollectionMedia::logo();
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,9 +14,21 @@
             <td align="center">
                 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e3dfd4;">
                     <tr>
-                        <td style="background:#101c32;padding:28px 32px;">
-                            <div style="font-family:Georgia,serif;font-size:22px;letter-spacing:3px;color:#ffffff;">KINGS ENTERPRISES</div>
-                            <div style="font-size:10px;letter-spacing:2px;color:#c9a45c;margin-top:6px;text-transform:uppercase;">Tailoring &amp; Uniform Solutions</div>
+                        <td style="background:#101c32;padding:24px 32px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                                <tr>
+                                    @if ($emailLogo)
+                                        <td style="vertical-align:middle;padding-right:16px;">
+                                            <img src="{{ $emailLogo['url'] }}" alt="KINGS ENTERPRISES logo" width="76" height="76" style="display:block;width:76px;height:76px;border:0;outline:none;text-decoration:none;background:#ffffff;border-radius:8px;padding:4px;box-sizing:border-box;">
+                                        </td>
+                                    @endif
+                                    <td style="vertical-align:middle;">
+                                        <div style="font-family:Georgia,serif;font-size:22px;letter-spacing:3px;color:#ffffff;">KINGS ENTERPRISES</div>
+                                        <div style="font-family:Georgia,serif;font-size:12px;letter-spacing:2px;color:#c9a45c;margin-top:6px;">QUALITY &amp; SERVICE SINCE 2010</div>
+                                        <div style="font-size:10px;letter-spacing:2px;color:#c9a45c;margin-top:6px;text-transform:uppercase;">Tailoring &amp; Uniform Solutions</div>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     <tr>
@@ -52,7 +67,7 @@
                     </tr>
                     <tr>
                         <td style="background:#101c32;padding:16px 32px;color:#8f9aab;font-size:11px;">
-                            Kings Enterprises · {{ $site->address() }}
+                            Kings Enterprises · Shop No. 234, 1st Floor, UNITAS Fashion Center, Kondhwa, Pune – 411048
                         </td>
                     </tr>
                 </table>

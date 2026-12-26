@@ -137,6 +137,9 @@ class EmailSystemTest extends TestCase
         $this->assertStringContainsString('+91 9975165154', $html);
         $this->assertStringContainsString('+91 8329421941', $html);
         $this->assertStringContainsString('naved.kings5154@gmail.com', $html);
+        $this->assertStringContainsString('assets/branding/kings-logo.png', $html);
+        $this->assertStringContainsString('alt="KINGS ENTERPRISES logo"', $html);
+        $this->assertStringContainsString('Shop No. 234, 1st Floor, UNITAS Fashion Center', $html);
 
         // The signed link in the email verifies the signed-in customer.
         $decoded = html_entity_decode($html);
@@ -342,6 +345,8 @@ class EmailSystemTest extends TestCase
         $this->assertStringContainsString('+91 9975165154', $packedHtml);
         $this->assertStringContainsString('+91 8329421941', $packedHtml);
         $this->assertStringContainsString('naved.kings5154@gmail.com', $packedHtml);
+        $this->assertStringContainsString('assets/branding/kings-logo.png', $packedHtml);
+        $this->assertStringContainsString('alt="KINGS ENTERPRISES logo"', $packedHtml);
 
         // Repeating the same status sends no second email.
         $sentBefore = Http::recorded()->count();

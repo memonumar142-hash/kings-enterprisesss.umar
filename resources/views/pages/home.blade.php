@@ -35,11 +35,11 @@
                             {{ $site->phonePrimary() }}<br>{{ $site->phoneSecondary() }}
                         </span>
                     </a>
-                    <a class="hero__meta-item" href="{{ $site->mapUrl() }}" target="_blank" rel="noopener">
+                    <a class="hero__meta-item" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
                         <x-icon name="map-pin" />
                         <span>
-                            <strong>The shop</strong>
-                            Kondhwa Khurd, Pune 411048
+                            <strong>Shop No. 234, 1st Floor</strong>
+                            UNITAS Fashion Center, Kondhwa, Pune 411048
                         </span>
                     </a>
                     <a class="hero__meta-item" href="{{ route('appointments.create') }}">

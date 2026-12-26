@@ -1,5 +1,6 @@
 @php
     $suggestions = [
+        'Where is your shop?',
         'Show me the HPCL collection.',
         'Tell me about BPCL uniforms.',
         'What do you make for IndianOil?',
@@ -10,27 +11,34 @@
         'How can I contact you?',
         'I want to book a measurement.',
     ];
+    $assistantLogo = \App\Support\CollectionMedia::logo();
 @endphp
 
 <div class="assistant" id="kingsAssistant"
      data-endpoint="{{ route('assistant.message') }}"
      data-phone="{{ phone_tel($site->phonePrimary()) }}"
      data-phone-label="{{ $site->phonePrimary() }}">
-    <div class="assistant__panel" data-assistant-panel role="dialog" aria-modal="false" aria-label="Kings AI Assistant" aria-hidden="true">
+    <div class="assistant__panel" data-assistant-panel role="dialog" aria-modal="false" aria-label="KINGS AI ASSISTANT" aria-hidden="true">
         <div class="assistant__head">
-            <span class="assistant__avatar" aria-hidden="true">KE</span>
+            @if ($assistantLogo)
+                <span class="assistant__avatar assistant__avatar--logo">
+                    <img src="{{ $assistantLogo['url'] }}" alt="KINGS ENTERPRISES logo" width="40" height="40">
+                </span>
+            @else
+                <span class="assistant__avatar" aria-hidden="true">KE</span>
+            @endif
             <div>
-                <strong>Kings AI Assistant</strong>
-                <small>Uniform specialist</small>
+                <strong>KINGS AI ASSISTANT</strong>
+                <small>Kings Enterprises · Uniform specialist</small>
             </div>
-            <button class="assistant__close" type="button" data-assistant-close aria-label="Close assistant">
+            <button class="assistant__close" type="button" data-assistant-close aria-label="Close KINGS AI ASSISTANT">
                 <x-icon name="close" />
             </button>
         </div>
 
         <div class="assistant__body" data-assistant-body aria-live="polite">
             <div class="assistant-msg assistant-msg--bot">
-                Welcome to Kings Enterprises! I'm the Kings AI Assistant. Ask me about our uniform collections, winter wear, quotation requests or contact details.
+                Welcome to Kings Enterprises! I am KINGS AI ASSISTANT. Ask me about our uniform collections, winter wear, quotation requests, measurement appointments, our shop location or contact details.
             </div>
 
             <div class="assistant-quick">
@@ -41,18 +49,22 @@
         </div>
 
         <form class="assistant__form" data-assistant-form>
-            <label class="visually-hidden" for="assistantInput">Type your question for the Kings AI Assistant</label>
-            <input id="assistantInput" type="text" name="message" placeholder="Ask about uniforms, quotations, booking or contact…" maxlength="500" autocomplete="off" data-assistant-input>
+            <label class="visually-hidden" for="assistantInput">Type your question for KINGS AI ASSISTANT</label>
+            <input id="assistantInput" type="text" name="message" placeholder="Ask about uniforms, quotations, booking, shop location or contact…" maxlength="500" autocomplete="off" data-assistant-input>
             <button type="submit" aria-label="Send message">
                 <x-icon name="send" />
             </button>
         </form>
-        <p class="assistant__disclaimer">Kings AI Assistant shares service and contact guidance only. Final prices and appointments are confirmed by our team.</p>
+        <p class="assistant__disclaimer">KINGS AI ASSISTANT shares service and contact guidance only. Final prices and appointments are confirmed by our team.</p>
     </div>
 
     <button class="assistant__toggle" type="button" data-assistant-toggle aria-expanded="false" aria-controls="kingsAssistantPanel">
-        <x-icon name="chat" />
-        <span>Kings AI Assistant</span>
+        @if ($assistantLogo)
+            <img class="assistant__toggle-logo" src="{{ $assistantLogo['url'] }}" alt="" width="24" height="24">
+        @else
+            <x-icon name="chat" />
+        @endif
+        <span>KINGS AI ASSISTANT</span>
     </button>
 </div>
 

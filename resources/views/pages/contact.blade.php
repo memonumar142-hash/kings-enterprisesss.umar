@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Contact Us')
-@section('description', 'Contact Kings Enterprises at UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune 411048. Call +91 9975165154 or email naved.kings5154@gmail.com.')
+@section('description', 'Contact KINGS ENTERPRISES at Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, Kondhwa, Pune 411048. Call +91 9975165154 or email naved.kings5154@gmail.com.')
 
 @section('content')
     <section class="page-hero">
@@ -20,17 +20,36 @@
         <div class="container">
             <div class="contact-grid">
                 <div class="contact-card">
-                    <span class="eyebrow">Kings Enterprises</span>
-                    <h2>Talk to our team</h2>
-                    <p>We are happy to help with school, hotel, hospital and corporate uniform tailoring, petrol pump uniform collections and bespoke suit appointments.</p>
+                    <span class="eyebrow">KINGS ENTERPRISES</span>
+                    <h2>Visit our shop</h2>
+                    <p>Our shop is inside UNITAS Fashion Center. Look for the Kings Enterprises crest at the shop entrance on the 1st Floor.</p>
+
+                    <div class="shop-location">
+                        <span class="shop-location__badge">{{ $site->shopNumber() }} &middot; {{ $site->floor() }}</span>
+                        <address class="shop-location__address">
+                            @foreach ($site->addressLines() as $line)
+                                @if ($loop->first)
+                                    <strong>{{ $line }}</strong><br>
+                                @else
+                                    {{ $line }}@if (! $loop->last)<br>@endif
+                                @endif
+                            @endforeach
+                        </address>
+                        <small>Enter UNITAS Fashion Center and go up to the 1st Floor. The Google map pin can stop at the building, so ask for Shop No. 234.</small>
+                    </div>
+
+                    <div class="shop-directions">
+                        <a class="btn btn--gold btn--block" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
+                            <x-icon name="map-pin" /> GET DIRECTIONS TO OUR SHOP
+                        </a>
+                    </div>
 
                     <div class="contact-list">
                         <div class="contact-list__item">
                             <span class="contact-list__icon"><x-icon name="phone" /></span>
                             <div class="contact-list__body">
-                                <span>Call Now</span>
+                                <span>Phone</span>
                                 <a href="{{ phone_tel($site->phonePrimary()) }}">{{ $site->phonePrimary() }}</a>
-                                <span>Alternate Number</span>
                                 <a href="{{ phone_tel($site->phoneSecondary()) }}">{{ $site->phoneSecondary() }}</a>
                             </div>
                         </div>
@@ -40,15 +59,6 @@
                             <div class="contact-list__body">
                                 <span>Email</span>
                                 <a href="mailto:{{ $site->email() }}">{{ $site->email() }}</a>
-                            </div>
-                        </div>
-
-                        <div class="contact-list__item">
-                            <span class="contact-list__icon"><x-icon name="map-pin" /></span>
-                            <div class="contact-list__body">
-                                <span>Shop address</span>
-                                <a href="{{ $site->mapUrl() }}" target="_blank" rel="noopener">{{ $site->address() }}</a>
-                                <small>Open the address in Google Maps.</small>
                             </div>
                         </div>
 
@@ -70,16 +80,16 @@
 
                     <div class="contact-actions mt-md">
                         <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phonePrimary()) }}">
-                            <x-icon name="phone" /> Call Now · {{ $site->phonePrimary() }}
+                            <x-icon name="phone" /> Call Us
                         </a>
-                        <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phoneSecondary()) }}">
-                            <x-icon name="phone" /> Alternate Number · {{ $site->phoneSecondary() }}
+                        <a class="btn btn--gold btn--sm" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
+                            <x-icon name="whatsapp" /> WhatsApp Us
                         </a>
                         <a class="btn btn--outline-light btn--sm" href="mailto:{{ $site->email() }}">
                             <x-icon name="mail" /> Email Us
                         </a>
-                        <a class="btn btn--outline-light btn--sm" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">
-                            <x-icon name="whatsapp" /> WhatsApp Enquiry
+                        <a class="btn btn--outline-light btn--sm" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
+                            <x-icon name="map-pin" /> Get Directions
                         </a>
                         <a class="btn btn--outline-light btn--sm" href="{{ route('enquiry.create') }}">Request a Quote</a>
                         <a class="btn btn--outline-light btn--sm" href="{{ route('appointments.create') }}">Book Appointment</a>
@@ -162,16 +172,30 @@
                 </div>
             </div>
 
-            <div class="map-frame">
+            <div class="map-frame" id="shop-map">
+                <div class="map-frame__head">
+                    <div>
+                        <span class="eyebrow">Google Maps</span>
+                        <strong>KINGS ENTERPRISES &mdash; Shop No. 234, 1st Floor, UNITAS Fashion Center</strong>
+                        <p>NIBM–Kondhwa Link Road, Near Parge Lawns, Pargenagar, Kondhwa, Pune – 411048.</p>
+                    </div>
+                    <a class="btn btn--navy btn--sm" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
+                        <x-icon name="map-pin" /> Get Directions
+                    </a>
+                </div>
                 <iframe
-                    src="https://www.google.com/maps?q={{ rawurlencode($site->address()) }}&output=embed"
-                    title="Map showing Kings Enterprises at UNITAS Mall, Kondhwa Khurd, Pune"
+                    src="{{ $site->mapEmbedUrl() }}"
+                    title="Google Map showing KINGS ENTERPRISES, Shop No. 234, 1st Floor, UNITAS Fashion Center, Kondhwa, Pune"
                     loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
-                <a class="map-link" href="{{ $site->mapUrl() }}" target="_blank" rel="noopener">
-                    Open the exact address in Google Maps
-                    <x-icon name="external" />
-                </a>
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen></iframe>
+                <div class="map-frame__foot">
+                    <p><strong>Finding the shop inside the building:</strong> enter UNITAS Fashion Center and go up to the 1st Floor. Our shop is Shop No. 234. The map pin can stop at the building, so look for the Kings Enterprises crest on the 1st Floor.</p>
+                    <a class="map-link" href="{{ $site->mapsListingUrl() }}" target="_blank" rel="noopener">
+                        Open the KINGS ENTERPRISES listing in Google Maps
+                        <x-icon name="external" />
+                    </a>
+                </div>
             </div>
 
             <div class="section-head" style="margin-top:48px">

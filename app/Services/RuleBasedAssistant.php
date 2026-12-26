@@ -54,6 +54,10 @@ class RuleBasedAssistant implements KingsAssistant
             return $this->humanReply();
         }
 
+        if ($this->has($text, ['where is your shop', 'shop address', 'shop location', 'shop no', 'fashion center', 'unitas', 'directions', 'google maps', 'how to reach', 'how do i reach', 'way to shop', 'get directions', 'parge lawns', 'nibm'])) {
+            return $this->locationReply();
+        }
+
         if ($this->has($text, ['faq', 'faqs', 'frequently asked', 'frequently asked questions', 'common questions'])) {
             return $this->faqReply();
         }
@@ -279,7 +283,7 @@ class RuleBasedAssistant implements KingsAssistant
     protected function greetingReply(): array
     {
         return [
-            'reply' => "Welcome to Kings Enterprises! I'm the Kings AI Assistant. How can I help you today?\n\nI can explain our HPCL, BPCL, IndianOil and MNGL uniform collections, the winter range, our tailoring services, appointments and bulk quotation requests.",
+            'reply' => "Welcome to KINGS ENTERPRISES! I am KINGS AI ASSISTANT. How can I help you today?\n\nI can explain our HPCL, BPCL, IndianOil and MNGL uniform collections, the winter range, our tailoring services, appointments, bulk quotation requests, our shop location and contact details.", 
             'quick_replies' => $this->starterReplies(),
         ];
     }
@@ -436,13 +440,14 @@ class RuleBasedAssistant implements KingsAssistant
     protected function contactReply(): array
     {
         return [
-            'reply' => "You can reach Kings Enterprises here:\n\nPhone: ".$this->site->phonePrimary()."\nPhone: ".$this->site->phoneSecondary()."\nEmail: ".$this->site->email()."\n\nAddress: ".$this->site->address(),
+            'reply' => "You can reach KINGS ENTERPRISES here:\n\nPhone: ".$this->site->phonePrimary()."\nPhone: ".$this->site->phoneSecondary()."\nEmail: ".$this->site->email()."\n\nAddress: ".$this->site->address(),
             'quick_replies' => [
                 ['label' => 'Book an appointment', 'message' => 'I want to book a measurement'],
                 ['label' => 'Read the FAQ', 'message' => 'Show me the FAQ'],
             ],
             'actions' => [
                 ['label' => 'WhatsApp us', 'url' => $this->site->whatsappUrl()],
+                ['label' => 'Get Directions', 'url' => $this->site->directionsUrl()],
                 ['label' => 'Open contact page', 'url' => route('contact')],
                 ['label' => 'FAQ', 'url' => route('faq')],
             ],
@@ -452,13 +457,15 @@ class RuleBasedAssistant implements KingsAssistant
     protected function locationReply(): array
     {
         return [
-            'reply' => "Our shop is at:\n".$this->site->address()."\n\nYou can open the address in Google Maps with the button below. For a measurement visit, please book an appointment first so the team can keep the time free.",
+            'reply' => "Our shop is located at Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, near Parge Lawns, Kondhwa, Pune – 411048.\n\nUse the Get Directions button below to open Google Maps navigation to our shop. For a measurement visit, please book an appointment first so the team can keep the time free.",
             'quick_replies' => [
+                ['label' => 'Get Directions', 'url' => $this->site->directionsUrl()],
                 ['label' => 'Book an appointment', 'message' => 'I want to book a measurement'],
                 ['label' => 'How can I contact you?', 'message' => 'How can I contact you?'],
             ],
             'actions' => [
-                ['label' => 'Open in Google Maps', 'url' => $this->site->mapUrl()],
+                ['label' => 'Get Directions', 'url' => $this->site->directionsUrl()],
+                ['label' => 'Open Google Maps listing', 'url' => $this->site->mapsListingUrl()],
                 ['label' => 'Book appointment', 'url' => route('appointments.create')],
             ],
         ];
@@ -541,6 +548,7 @@ class RuleBasedAssistant implements KingsAssistant
             ['label' => 'School uniforms', 'message' => 'I need school uniforms'],
             ['label' => 'Request a quotation', 'message' => 'I want a bulk order quotation'],
             ['label' => 'FAQ', 'message' => 'Show me the FAQ'],
+            ['label' => 'Where is your shop?', 'message' => 'Where is your shop?'],
             ['label' => 'Contact details', 'message' => 'How can I contact you?'],
         ];
     }

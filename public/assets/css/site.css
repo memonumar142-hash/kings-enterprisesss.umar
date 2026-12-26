@@ -5211,3 +5211,143 @@ main {
         font-size: 15px;
     }
 }
+
+/* ---------- Official crest and exact shop location ---------- */
+
+.assistant__avatar--logo {
+    padding: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.assistant__avatar--logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.assistant__toggle-logo {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 50%;
+    background: #ffffff;
+    object-fit: contain;
+    padding: 1px;
+}
+
+.shop-location {
+    border: 1px solid rgba(201, 164, 92, 0.5);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.shop-location__badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    margin-bottom: 10px;
+}
+
+.shop-location__address {
+    font-style: normal;
+    color: var(--white);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.shop-location__address strong {
+    color: var(--gold-light);
+    font-size: 15px;
+}
+
+.shop-location small {
+    display: block;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 11.5px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.shop-directions {
+    margin-bottom: 22px;
+}
+
+.shop-directions .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+}
+
+.map-frame__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 8px 16px;
+}
+
+.map-frame__head .eyebrow {
+    display: block;
+    color: var(--gold-ink);
+    margin-bottom: 4px;
+}
+
+.map-frame__head strong {
+    display: block;
+    color: var(--navy);
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+}
+
+.map-frame__head p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.map-frame__foot {
+    padding: 14px 8px 6px;
+}
+
+.map-frame__foot p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 4px;
+}
+
+.map-frame__foot .map-link {
+    padding: 8px 0 0;
+}
+
+.footer__shop-no {
+    display: block;
+    color: var(--gold-light);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+
+.footer__shop-rest {
+    display: block;
+}
+
+.footer__contact .footer__address {
+    display: block;
+    min-width: 0;
+}
+
+.footer__contact .footer__address .footer__shop-rest {
+    display: block;
+}

@@ -12,7 +12,7 @@
                 <span>About Us</span>
             </nav>
             <h1>A tailoring house built around the person who wears the uniform.</h1>
-            <p>Custom tailoring, institutional uniform programmes and bespoke suits from our shop at UNITAS Mall, Kondhwa Khurd, Pune.</p>
+            <p>Custom tailoring, institutional uniform programmes and bespoke suits from our shop at Shop No. 234, 1st Floor, UNITAS Fashion Center, Kondhwa, Pune.</p>
         </div>
     </section>
 
@@ -118,7 +118,7 @@
                     <p>Our address is {{ $site->address() }}. Book an appointment so the team can keep the time free for your measurements.</p>
                     <div class="btn-row">
                         <a class="btn btn--gold" href="{{ route('appointments.create') }}">Book a Measurement</a>
-                        <a class="btn btn--outline" href="{{ $site->mapUrl() }}" target="_blank" rel="noopener">
+                        <a class="btn btn--outline" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
                             <x-icon name="map-pin" />
                             Get Directions
                         </a>

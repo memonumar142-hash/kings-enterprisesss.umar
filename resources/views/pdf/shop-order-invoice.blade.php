@@ -6,6 +6,7 @@
     }
     $paid = (float) ($paid ?? 0);
     $balance = max(0, round((float) $order->total - $paid, 2));
+    $shopInvoiceLogo = pdf_image_data_uri(\App\Support\CollectionMedia::LOGO);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -20,6 +21,9 @@
     <table class="header">
         <tr>
             <td>
+                @if ($shopInvoiceLogo)
+                    <img class="brand-logo" src="{{ $shopInvoiceLogo }}" alt="KINGS ENTERPRISES logo">
+                @endif
                 <div class="brand">{{ $site->name() }}</div>
                 <div class="tagline">{{ $site->tagline() }}</div>
                 <div class="business">

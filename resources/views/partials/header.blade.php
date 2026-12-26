@@ -42,7 +42,7 @@
                     {{ $site->email() }}
                 </a>
             </div>
-            <div class="topbar__note">Kondhwa Khurd, Pune · Measurements by appointment</div>
+            <div class="topbar__note">Shop No. 234, 1st Floor, UNITAS Fashion Center, Kondhwa · Measurements by appointment</div>
         </div>
     </div>
 

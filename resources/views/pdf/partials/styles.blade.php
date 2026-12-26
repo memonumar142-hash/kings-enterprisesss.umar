@@ -5,6 +5,7 @@
     .top-rule { height: 5px; background: #101c32; margin-bottom: 18px; }
     .header { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
     .header td { vertical-align: top; }
+    .brand-logo { width: 62px; height: 62px; margin-bottom: 6px; }
     .brand { font-size: 23px; letter-spacing: 2.4px; color: #101c32; font-weight: bold; line-height: 1.1; }
     .tagline { margin-top: 5px; color: #a3813f; font-size: 8.5px; letter-spacing: 1.4px; text-transform: uppercase; }
     .business { margin-top: 10px; color: #5b6575; font-size: 9.5px; line-height: 1.55; }

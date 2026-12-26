@@ -10,6 +10,7 @@
         .head table { width: 100%; border-collapse: collapse; }
         .head td { vertical-align: top; }
         .brand { font-size: 22px; letter-spacing: 2px; color: #101c32; font-weight: bold; }
+        .brand-logo { width: 58px; height: 58px; margin-bottom: 6px; }
         .muted { color: #6b7280; font-size: 10px; line-height: 1.5; }
         .doc-type { text-align: right; font-size: 13px; letter-spacing: 2px; color: #a3813f; text-transform: uppercase; }
         .meta { margin-bottom: 14px; font-size: 11px; line-height: 1.6; }
@@ -30,6 +31,10 @@
         <table>
             <tr>
                 <td>
+                    @php($quotationLogo = pdf_image_data_uri(\App\Support\CollectionMedia::LOGO))
+                    @if ($quotationLogo)
+                        <img class="brand-logo" src="{{ $quotationLogo }}" alt="KINGS ENTERPRISES logo">
+                    @endif
                     <div class="brand">KINGS ENTERPRISES</div>
                     <div class="muted">
                         {{ $site->address() }}<br>

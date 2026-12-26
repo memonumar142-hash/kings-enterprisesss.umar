@@ -200,16 +200,22 @@ class TailoringServicesEnquiryTest extends TestCase
         $response->assertSee('+91 9975165154');
         $response->assertSee('+91 8329421941');
         $response->assertSee('naved.kings5154@gmail.com');
-        $response->assertSee('UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra – 411048.');
-        $response->assertSee('Call Now');
-        $response->assertSee('Alternate Number');
+        $response->assertSee('Shop No. 234, 1st Floor');
+        $response->assertSee('UNITAS Fashion Center');
+        $response->assertSee('NIBM–Kondhwa Link Road');
+        $response->assertSee('Near Parge Lawns, Pargenagar');
+        $response->assertSee('Kondhwa, Pune – 411048');
+        $response->assertSee('GET DIRECTIONS TO OUR SHOP');
+        $response->assertSee('Call Us');
         $response->assertSee('Email Us');
-        $response->assertSee('WhatsApp Enquiry');
+        $response->assertSee('WhatsApp Us');
         $response->assertSee('tel:+919975165154', false);
         $response->assertSee('tel:+918329421941', false);
         $response->assertSee('mailto:naved.kings5154@gmail.com', false);
         $response->assertSee('https://wa.me/919975165154', false);
         $response->assertSee('https://www.google.com/maps?q=', false);
+        $response->assertSee('https://www.google.com/maps/dir/?api=1&amp;destination=', false);
+        $response->assertSee('destination_place_id=ChIJ19iUk0jrwjsRSU7RgAqF4B4', false);
         $response->assertSee('href="'.route('enquiry.create').'"', false);
     }
 

@@ -634,3 +634,13 @@
         text-align: left;
     }
 }
+
+/* ---------- Official crest on shared documents ---------- */
+
+.document-logo {
+    display: block;
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}

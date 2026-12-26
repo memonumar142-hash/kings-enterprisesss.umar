@@ -4,6 +4,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Shop location
+    |--------------------------------------------------------------------------
+    | Exact shop address and the verified Google Maps business listing for
+    | KINGS ENTERPRISES inside UNITAS Fashion Center. The listing is the shop
+    | itself, not the shopping mall. Coordinates come from that listing.
+    */
+    'location' => [
+        'name' => 'KINGS ENTERPRISES',
+        'shop_no' => 'Shop No. 234',
+        'floor' => '1st Floor',
+        'building' => 'UNITAS Fashion Center',
+        'road' => 'NIBM–Kondhwa Link Road',
+        'landmark' => 'Near Parge Lawns',
+        'locality' => 'Pargenagar, Kondhwa',
+        'city' => 'Pune',
+        'state' => 'Maharashtra',
+        'pincode' => '411048',
+        'country' => 'India',
+        'address' => 'Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, Near Parge Lawns, Pargenagar, Kondhwa, Pune – 411048.',
+        'lines' => [
+            'Shop No. 234, 1st Floor',
+            'UNITAS Fashion Center',
+            'NIBM–Kondhwa Link Road',
+            'Near Parge Lawns, Pargenagar',
+            'Kondhwa, Pune – 411048',
+        ],
+        /* Google Maps place ID of the KINGS ENTERPRISES business listing. */
+        'place_id' => 'ChIJ19iUk0jrwjsRSU7RgAqF4B4',
+        'latitude' => '18.4646293',
+        'longitude' => '73.8930732',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Appointment services
     |--------------------------------------------------------------------------
     | Customers choose one of these when they book a measurement appointment.

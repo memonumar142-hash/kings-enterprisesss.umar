@@ -51,7 +51,7 @@
 
                 <div class="field field--full @error('business_address') has-error @enderror">
                     <label for="business_address">Shop address</label>
-                    <textarea class="textarea" id="business_address" name="business_address" rows="2" maxlength="500" required>{{ $value('business_address', 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra – 411048.') }}</textarea>
+                    <textarea class="textarea" id="business_address" name="business_address" rows="2" maxlength="500" required>{{ $value('business_address', \App\Support\Site::DEFAULT_ADDRESS) }}</textarea>
                     @error('business_address') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 

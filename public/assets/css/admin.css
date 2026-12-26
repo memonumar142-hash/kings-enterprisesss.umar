@@ -1722,3 +1722,27 @@ table.admin-table {
     white-space: nowrap;
     border: 0;
 }
+
+/* ---------- Official crest in the admin console ---------- */
+
+.admin-brand__logo {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    background: #ffffff;
+    border: 1px solid rgba(201, 164, 92, 0.6);
+    border-radius: 6px;
+    padding: 2px;
+    object-fit: contain;
+}
+
+.login-brand__logo {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    background: #ffffff;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 3px;
+    object-fit: contain;
+}

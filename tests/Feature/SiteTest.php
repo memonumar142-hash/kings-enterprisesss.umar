@@ -75,7 +75,8 @@ class SiteTest extends TestCase
         $response->assertSee('Book Measurement');
         $response->assertSee('+91 9975165154');
         $response->assertSee('naved.kings5154@gmail.com');
-        $response->assertSee('UNITAS Mall');
+        $response->assertSee('Shop No. 234, 1st Floor');
+        $response->assertSee('UNITAS Fashion Center');
     }
 
     public function test_booking_creates_appointment_and_blocks_duplicate_slot(): void
@@ -203,6 +204,12 @@ class SiteTest extends TestCase
         $this->postJson(route('assistant.message'), ['message' => 'Do you deliver to Mumbai?'])
             ->assertOk()
             ->assertJsonPath('reply', fn ($reply) => str_contains($reply, 'call') || str_contains($reply, 'Call'));
+
+        $this->postJson(route('assistant.message'), ['message' => 'Where is your shop?'])
+            ->assertOk()
+            ->assertJsonPath('reply', fn ($reply) => str_contains($reply, 'Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, near Parge Lawns, Kondhwa, Pune – 411048'))
+            ->assertJsonPath('actions.0.url', fn ($url) => str_contains($url, 'https://www.google.com/maps/dir/?api=1')
+                && str_contains($url, 'destination_place_id=ChIJ19iUk0jrwjsRSU7RgAqF4B4'));
     }
 
     public function test_admin_area_is_protected(): void

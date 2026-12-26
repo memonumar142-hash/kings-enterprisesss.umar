@@ -155,6 +155,8 @@ class InvoicePdfTest extends TestCase
         $html = view('pdf.invoice', ['invoice' => $invoice, 'site' => $site])->render();
 
         $this->assertStringContainsString('KINGS ENTERPRISES', $html);
+        $this->assertStringContainsString('class="brand-logo"', $html);
+        $this->assertStringContainsString('data:image/png;base64,', $html);
         $this->assertStringContainsString($site->address(), $html);
         $this->assertStringContainsString($site->phonePrimary(), $html);
         $this->assertStringContainsString($site->email(), $html);
@@ -176,6 +178,7 @@ class InvoicePdfTest extends TestCase
 
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+        $this->assertMatchesRegularExpression('~/Subtype\s*/Image~', $response->getContent());
     }
 
     public function test_invoice_totals_include_delivery_and_tax_only_when_set(): void

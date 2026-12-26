@@ -182,7 +182,7 @@
                                                 <strong>{{ $value === 'shop' ? 'Visit the shop' : 'Measurement outside the shop' }}</strong>
                                                 <small>
                                                     {{ $value === 'shop'
-                                                        ? 'Come to our shop at UNITAS Mall, Kondhwa Khurd, Pune.'
+                                                        ? 'Come to our shop at Shop No. 234, 1st Floor, UNITAS Fashion Center, Kondhwa, Pune.'
                                                         : 'A request only. Outside visits need the approval of Kings Enterprises.' }}
                                                 </small>
                                             </span>

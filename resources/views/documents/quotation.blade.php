@@ -7,8 +7,12 @@
 @endsection
 
 @section('content')
+    @php($quotationDocLogo = \App\Support\CollectionMedia::logo())
     <div class="document-head">
         <div>
+            @if ($quotationDocLogo)
+                <img class="document-logo" src="{{ $quotationDocLogo['url'] }}" alt="KINGS ENTERPRISES logo" width="84" height="84">
+            @endif
             <h1>{{ $site->name() }}</h1>
             <p>{{ $site->address() }}</p>
             <p>{{ $site->phonePrimary() }} · {{ $site->email() }}</p>

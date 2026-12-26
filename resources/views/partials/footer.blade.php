@@ -10,6 +10,9 @@
 
     $footerFuelCompanies = collect(config('fuel_companies.companies'))
         ->map(fn ($company, $slug) => ['label' => $company['name'], 'url' => route('fuel.show', $slug)]);
+
+    $footerAddressLines = $site->addressLines();
+    $footerAddressRest = implode(', ', array_slice($footerAddressLines, 1));
 @endphp
 
 <footer class="footer">
@@ -61,9 +64,14 @@
             <div>
                 <h4>Visit Our Shop</h4>
                 <div class="footer__contact">
-                    <a href="{{ $site->mapUrl() }}" target="_blank" rel="noopener">
+                    <a href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener">
                         <x-icon name="map-pin" />
-                        <span>{{ $site->address() }}</span>
+                        <div class="footer__address">
+                            <strong class="footer__shop-no">{{ $footerAddressLines[0] ?? $site->address() }}</strong>
+                            @if ($footerAddressRest !== '')
+                                <div class="footer__shop-rest">{{ $footerAddressRest }}</div>
+                            @endif
+                        </div>
                     </a>
                     <a href="{{ phone_tel($site->phonePrimary()) }}">
                         <x-icon name="phone" />
@@ -83,7 +91,8 @@
                     </a>
                 </div>
                 <div class="btn-row" style="margin-top:16px">
-                    <a class="btn btn--gold btn--sm" href="{{ phone_tel($site->phonePrimary()) }}"><x-icon name="phone" /> Call Now</a>
+                    <a class="btn btn--gold btn--sm" href="{{ $site->directionsUrl() }}" target="_blank" rel="noopener"><x-icon name="map-pin" /> Get Directions</a>
+                    <a class="btn btn--outline-light btn--sm" href="{{ phone_tel($site->phonePrimary()) }}"><x-icon name="phone" /> Call Now</a>
                     <a class="btn btn--outline-light btn--sm" href="mailto:{{ $site->email() }}"><x-icon name="mail" /> Email Us</a>
                 </div>
             </div>

@@ -92,6 +92,15 @@ class AdminDashboardTest extends TestCase
             });
     }
 
+    public function test_admin_console_shows_the_official_brand_logo(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('admin-brand__logo', false)
+            ->assertSee('assets/branding/kings-logo.png', false);
+    }
+
     public function test_recent_orders_and_payments_pages_show_real_records(): void
     {
         $order = $this->shopOrder(['total' => 750]);

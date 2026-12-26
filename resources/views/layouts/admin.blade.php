@@ -53,7 +53,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') | Kings Enterprises</title>
-    <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/svg+xml">
+    @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,7 +64,12 @@
     <div class="admin-shell">
         <aside class="admin-sidebar" id="adminSidebar">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}">
-                <span class="monogram">KE</span>
+                @php($adminLogo = \App\Support\CollectionMedia::logo())
+                @if ($adminLogo)
+                    <img class="admin-brand__logo" src="{{ $adminLogo['url'] }}" alt="KINGS ENTERPRISES logo" width="44" height="44">
+                @else
+                    <span class="monogram">KE</span>
+                @endif
                 <span>
                     <strong>KINGS</strong>
                     <span>Admin Console</span>

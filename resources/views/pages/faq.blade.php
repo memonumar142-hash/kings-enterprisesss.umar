@@ -36,6 +36,14 @@
             ],
         ],
         [
+            'question' => 'Where is the Kings Enterprises shop?',
+            'answer' => 'Our shop is located at Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, near Parge Lawns, Kondhwa, Pune – 411048. Enter UNITAS Fashion Center and go up to the 1st Floor. Use the Get Directions button to open Google Maps navigation to the shop.',
+            'actions' => [
+                ['label' => 'Get Directions', 'url' => $site->directionsUrl()],
+                ['label' => 'Contact Us', 'url' => route('contact')],
+            ],
+        ],
+        [
             'question' => 'How do I track my order?',
             'answer' => 'Use the Track Order page with your order reference, or sign in to your customer account to see your own orders and their current stage. Our team updates the stage as the work moves forward.',
             'link' => ['label' => 'Track an order', 'url' => route('track.index')],
@@ -50,7 +58,7 @@
             'link' => ['label' => 'Read the appointment policy', 'url' => route('legal.appointments')],
         ],
         [
-            'question' => 'What information does the Kings AI Assistant provide?',
+            'question' => 'What information does KINGS AI ASSISTANT provide?',
             'answer' => 'The assistant shares service, collection and contact guidance only. It does not quote prices, promise delivery dates or confirm appointments. Final details always come from the Kings Enterprises team.',
         ],
         [

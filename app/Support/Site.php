@@ -16,7 +16,7 @@ class Site
 
     public const DEFAULT_EMAIL = 'naved.kings5154@gmail.com';
 
-    public const DEFAULT_ADDRESS = 'UNITAS Mall, Parge Nagar, Kondhwa Khurd, Pune, Maharashtra – 411048.';
+    public const DEFAULT_ADDRESS = 'Shop No. 234, 1st Floor, UNITAS Fashion Center, NIBM–Kondhwa Link Road, Near Parge Lawns, Pargenagar, Kondhwa, Pune – 411048.';
 
     public const DEFAULT_WHATSAPP = '919975165154';
 
@@ -64,6 +64,74 @@ class Site
         return 'https://wa.me/'.$this->whatsappNumber().'?text='.rawurlencode($text);
     }
 
+    /**
+     * Exact shop address lines. The shop number and floor come first, so
+     * customers can find the shop after entering the building.
+     *
+     * @return array<int, string>
+     */
+    public function addressLines(): array
+    {
+        return config('kings.location.lines', [$this->address()]);
+    }
+
+    /** Shop number inside the building, for example "Shop No. 234". */
+    public function shopNumber(): string
+    {
+        return (string) config('kings.location.shop_no');
+    }
+
+    /** Floor inside the building, for example "1st Floor". */
+    public function floor(): string
+    {
+        return (string) config('kings.location.floor');
+    }
+
+    /** Verified Google Maps place ID of the KINGS ENTERPRISES business listing. */
+    public function placeId(): string
+    {
+        return (string) config('kings.location.place_id');
+    }
+
+    public function latitude(): string
+    {
+        return (string) config('kings.location.latitude');
+    }
+
+    public function longitude(): string
+    {
+        return (string) config('kings.location.longitude');
+    }
+
+    /** Business name and exact shop address, used as the Google Maps query. */
+    public function mapsQuery(): string
+    {
+        return self::NAME.', '.config('kings.location.address');
+    }
+
+    /** Google Maps page for the Kings Enterprises listing (not the mall). */
+    public function mapsListingUrl(): string
+    {
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->mapsQuery())
+            .'&query_place_id='.rawurlencode($this->placeId());
+    }
+
+    /**
+     * Google Maps navigation to the shop. This link opens the Google Maps app
+     * on Android and on iPhone, and opens Google Maps in the browser otherwise.
+     */
+    public function directionsUrl(): string
+    {
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($this->mapsQuery())
+            .'&destination_place_id='.rawurlencode($this->placeId());
+    }
+
+    /** Embedded Google Map that shows the Kings Enterprises listing. */
+    public function mapEmbedUrl(): string
+    {
+        return 'https://www.google.com/maps?q='.rawurlencode($this->mapsQuery()).'&z=18&output=embed';
+    }
+
     public function mapUrl(): string
     {
         $custom = Settings::get('business_map_url');
@@ -72,7 +140,7 @@ class Site
             return $custom;
         }
 
-        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->address());
+        return $this->mapsListingUrl();
     }
 
     /**

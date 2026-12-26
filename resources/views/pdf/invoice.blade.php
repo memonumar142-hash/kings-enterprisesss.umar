@@ -5,12 +5,16 @@
     <title>Invoice {{ $invoice->number }}</title>
     @include('pdf.partials.styles')
 </head>
+@php($invoiceLogo = pdf_image_data_uri(\App\Support\CollectionMedia::LOGO))
 <body>
     <div class="top-rule"></div>
 
     <table class="header">
         <tr>
             <td>
+                @if ($invoiceLogo)
+                    <img class="brand-logo" src="{{ $invoiceLogo }}" alt="KINGS ENTERPRISES logo">
+                @endif
                 <div class="brand">{{ $site->name() }}</div>
                 <div class="tagline">{{ $site->tagline() }}</div>
                 <div class="business">

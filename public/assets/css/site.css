@@ -5458,8 +5458,11 @@ main {
 
 .nav-dropdown a {
     display: flex;
+    flex-direction: row;
     align-items: center;
+    justify-content: flex-start;
     gap: 10px;
+    padding: 10px 18px;
 }
 
 .nav-dropdown a img {
@@ -5490,8 +5493,9 @@ main {
     padding: 2px 0 12px;
 }
 
-.mobile-menu__sub a {
+.mobile-menu__nav .mobile-menu__sub a {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
